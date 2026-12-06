@@ -1,0 +1,28 @@
+# Dependencies & builds
+node_modules/
+dist/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets: keep only the .example files in git
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Local data (recreated by the seed on startup)
+*.db
+*.sqlite3
+
+# Personal design references (third-party screenshots)
+design-refs/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

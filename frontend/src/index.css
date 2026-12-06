@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    margin: 0;
+    @apply bg-[#f4f7fc] text-slate-800 font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 { @apply tracking-tight; }
+  ::selection { @apply bg-brand-200 text-brand-950; }
+
+  /* Every form control gets the same calm, rounded look and teal focus ring */
+  input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), select, textarea {
+    @apply rounded-xl border-slate-200 bg-white transition placeholder:text-slate-400;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    @apply outline-none ring-4 ring-brand-500/15 border-brand-500;
+  }
+  input:disabled, select:disabled { @apply bg-slate-50 text-slate-500; }
+  button:focus-visible, a:focus-visible { @apply outline-none ring-4 ring-brand-500/25; }
+
+  /* Buttons that use the primary colour get a soft depth */
+  button.bg-brand-600 { @apply shadow-sm shadow-brand-900/20; }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card p-5;
+  }
+  .card h3 { @apply text-[15px] font-semibold text-slate-800; }
+
+  .kpi-value {
+    @apply text-[28px] leading-none font-bold text-slate-900 tracking-tight;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ring-1 ring-inset uppercase tracking-wide;
+  }
+  .badge-ok       { @apply bg-emerald-50 text-emerald-700 ring-emerald-600/15; }
+  .badge-low      { @apply bg-amber-50 text-amber-700 ring-amber-600/20; }
+  .badge-critical { @apply bg-rose-50 text-rose-700 ring-rose-600/20; }
+  .badge-warning  { @apply bg-orange-50 text-orange-700 ring-orange-600/20; }
+
+  .nav-section { @apply px-3 pt-5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-brand-200/50; }
+}
+
+/* Tables: quieter headers everywhere */
+table thead th { @apply text-[11px] uppercase tracking-wider font-semibold text-slate-400; }
+table { font-variant-numeric: tabular-nums; }
+
+/* Recharts: match the app typography */
+.recharts-text { fill: #64748b; font-family: inherit; }
+.recharts-default-tooltip {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 30px -12px rgba(11, 54, 50, 0.25);
+  font-size: 12px;
+}
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: #e2e8f0; }
+
+/* Slim scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+aside * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.animate-fade-up { animation: fade-up 0.35s ease-out both; }
+/* Photo banners: slow camera motion + live overlays */
+@keyframes banner-zoom { from { transform: scale(1.03); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+@keyframes banner-pan { from { transform: scale(1.12) translateX(3%); } to { transform: scale(1.12) translateX(-3%); } }
+.banner-zoom { animation: banner-zoom 22s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+.banner-pan { animation: banner-pan 18s ease-in-out infinite alternate; }
+.banner-fade-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); mask-image: linear-gradient(to right, transparent, #000 35%); }
+@keyframes scan-sweep { 0% { left: 2%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 98%; opacity: 0; } }
+.scan-sweep { animation: scan-sweep 3.2s ease-in-out infinite; }
+@keyframes pulse-trace { from { stroke-dashoffset: 1300; } to { stroke-dashoffset: 0; } }
+.pulse-trace { stroke-dasharray: 650 650; animation: pulse-trace 3.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up { animation: none; }
+  .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace { animation: none; }
+  .pulse-trace { stroke-dasharray: none; }
+}
