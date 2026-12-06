@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getTeam, addTeamMember, updateTeamMember } from "../api/client";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import teamImg from "../assets/banners/team.webp";
 
 const ROLES = [
   { value: "admin", label: "Admin", desc: "Everything, including plan, billing and team" },
@@ -60,7 +62,11 @@ export default function Team() {
 
   return (
     <div>
-      <SectionTitle subtitle="Add staff to your hospital and choose what each role can see.">Team</SectionTitle>
+      <PhotoBanner
+        image={teamImg} eyebrow="Administration" icon="user-plus" position="center 35%"
+        title="Team"
+        subtitle="Add staff to your hospital and choose what each role can see."
+      />
 
       {msg && (
         <div className={`mb-4 text-sm rounded-lg px-4 py-2 border ${

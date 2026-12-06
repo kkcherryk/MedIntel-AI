@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { getPlans, getCurrentSubscription, setPlan, getPaymentConfig, createOrder, verifyPayment } from "../api/client";
 import { usePlan } from "../context/PlanContext";
 import { useAuth } from "../context/AuthContext";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import pricingImg from "../assets/banners/pricing.webp";
 
 const FEATURE_LABELS = {
   patients: "Patient Analytics",
@@ -111,12 +113,16 @@ export default function Pricing() {
 
   return (
     <div>
-      <div className="flex items-start justify-between">
-        <SectionTitle subtitle="Choose the plan that fits your hospital. Upgrade or downgrade anytime.">
-          Pricing Plans
-        </SectionTitle>
-        <Link to="/billing" className="text-sm text-brand-600 hover:underline mt-1">View billing history →</Link>
-      </div>
+      <PhotoBanner
+        image={pricingImg} eyebrow="Administration" icon="sparkle" position="center 60%"
+        title="Pricing Plans"
+        subtitle="Choose the plan that fits your hospital. Upgrade or downgrade anytime."
+      >
+        <Link to="/billing"
+          className="rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur px-3 py-1 text-xs font-semibold text-white hover:bg-white/25">
+          View billing history →
+        </Link>
+      </PhotoBanner>
 
       {!isAdmin && (
         <div className="mb-6 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">

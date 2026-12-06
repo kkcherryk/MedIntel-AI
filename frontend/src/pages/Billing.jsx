@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getInvoices } from "../api/client";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner, { BannerChip } from "../components/PhotoBanner";
+import billingImg from "../assets/banners/billing.webp";
 
 const STATUS_STYLE = {
   paid: "bg-emerald-100 text-emerald-700",
@@ -19,9 +21,13 @@ export default function Billing() {
 
   return (
     <div>
-      <SectionTitle subtitle="Every payment attempt for your hospital, most recent first.">
-        Billing History
-      </SectionTitle>
+      <PhotoBanner
+        image={billingImg} eyebrow="Administration" icon="receipt" position="center 55%"
+        title="Billing History"
+        subtitle="Every payment attempt for your hospital, most recent first."
+      >
+        <BannerChip>{invoices.length} {invoices.length === 1 ? "invoice" : "invoices"}</BannerChip>
+      </PhotoBanner>
 
       {invoices.length === 0 ? (
         <div className="text-sm text-slate-400 border border-dashed border-slate-200 rounded-xl py-16 text-center">
