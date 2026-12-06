@@ -3,7 +3,9 @@ import { PRIMARY, GRID, CATEGORICAL } from "../theme";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { getPatientKPIs, getDemographics, getDiseaseTrends } from "../api/client";
 import KPICard from "../components/KPICard";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import patientsPhoto from "../assets/banners/patients.webp";
 
 const COLORS = CATEGORICAL;
 
@@ -22,9 +24,11 @@ export default function Patients() {
 
   return (
     <div>
-      <SectionTitle subtitle="Demographics, footfall, readmissions, and department-level trends">
-        Patient Analytics
-      </SectionTitle>
+      <PhotoBanner
+        image={patientsPhoto} eyebrow="Clinical" icon="users" position="center 35%"
+        title="Patient Analytics"
+        subtitle="Demographics, footfall, readmissions, and department-level trends"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <KPICard label="Total Patients" value={kpis.total_patients.toLocaleString()} />

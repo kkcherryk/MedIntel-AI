@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { PRIMARY, GRID, OK, WARN, DANGER } from "../theme";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { getExecutiveDashboard, getActiveRecommendations, dismissRecommendation, markRecommendationDone } from "../api/client";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import executivePhoto from "../assets/banners/executive.webp";
 import KPICard from "../components/KPICard";
 
 const CATEGORY_LABELS = {
@@ -94,7 +96,11 @@ export default function Executive() {
 
   return (
     <div>
-      <SectionTitle subtitle="Everything that matters, in one place.">Executive Dashboard</SectionTitle>
+      <PhotoBanner
+        image={executivePhoto} eyebrow="Insights" icon="activity" position="center 40%"
+        title="Executive Dashboard"
+        subtitle="Everything that matters, in one place."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Health Score card */}

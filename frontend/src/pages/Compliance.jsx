@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getComplianceChecklist, getComplianceSummary, updateChecklistItem, getLicenses } from "../api/client";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import compliancePhoto from "../assets/banners/compliance.webp";
 
 const STATUS_STYLE = {
   compliant: "bg-emerald-100 text-emerald-700",
@@ -42,9 +44,11 @@ export default function Compliance() {
 
   return (
     <div>
-      <SectionTitle subtitle="NABH/NABL readiness tracking, license expiry monitoring, and audit trail (blueprint Module 7)">
-        Compliance & Audit Dashboard
-      </SectionTitle>
+      <PhotoBanner
+        image={compliancePhoto} eyebrow="Risk" icon="shield" position="center 50%"
+        title="Compliance & Audit Dashboard"
+        subtitle="NABH/NABL readiness tracking, licence expiry monitoring, and audit trail"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div className="card">

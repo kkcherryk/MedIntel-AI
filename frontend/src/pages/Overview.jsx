@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { getPatientKPIs, getBedStatus, getBloodStock, getRevenueSummary, getAlerts } from "../api/client";
 import KPICard from "../components/KPICard";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import overviewPhoto from "../assets/banners/overview.webp";
 import { usePlan } from "../context/PlanContext";
 
 const COLORS = CATEGORICAL;
@@ -68,9 +70,11 @@ export default function Overview() {
 
   return (
     <div>
-      <SectionTitle subtitle="Real-time snapshot across patients, beds, inventory, and revenue">
-        Hospital Overview
-      </SectionTitle>
+      <PhotoBanner
+        image={overviewPhoto} eyebrow="Insights" icon="grid" position="center 45%"
+        title="Hospital Overview"
+        subtitle="Real-time snapshot across patients, beds, inventory, and revenue"
+      />
 
       {nothingVisible && (
         <div className="card text-center py-12 text-slate-500 text-sm">

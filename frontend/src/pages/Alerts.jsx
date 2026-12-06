@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAlerts, scanAlerts, getHospitalSettings, updateHospitalSettings } from "../api/client";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import alertsPhoto from "../assets/banners/alerts.webp";
 import { useAuth } from "../context/AuthContext";
 
 const SEVERITY_STYLE = {
@@ -62,17 +64,18 @@ export default function Alerts() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <SectionTitle subtitle="Automated alerts from AI thresholds — blood low stock, medicine expiry, anomalies">
-          Alerts
-        </SectionTitle>
+      <PhotoBanner
+        image={alertsPhoto} eyebrow="Monitoring" icon="bell" effect="pulse" position="center 50%"
+        title="Alerts"
+        subtitle="Automated alerts from AI thresholds: blood low stock, medicine expiry, anomalies"
+      >
         <button
           onClick={handleScan} disabled={scanning}
-          className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-60 h-fit"
+          className="bg-white text-slate-900 hover:bg-brand-50 text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-60"
         >
           {scanning ? "Scanning…" : "Run Scan Now"}
         </button>
-      </div>
+      </PhotoBanner>
 
       <div className="card mb-5 bg-gradient-to-br from-brand-50 to-white border-brand-100">
         <p className="text-sm text-brand-800 mb-3">

@@ -3,7 +3,9 @@ import { PRIMARY, GRID, CATEGORICAL } from "../theme";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { getRevenueSummary, getDailyTrend } from "../api/client";
 import KPICard from "../components/KPICard";
-import { Loading, SectionTitle } from "../components/Common";
+import { Loading } from "../components/Common";
+import PhotoBanner from "../components/PhotoBanner";
+import revenuePhoto from "../assets/banners/revenue.webp";
 
 const COLORS = CATEGORICAL;
 
@@ -20,9 +22,11 @@ export default function Revenue() {
 
   return (
     <div>
-      <SectionTitle subtitle="Department profitability, service mix, and payment trends">
-        Revenue & Cost Analytics
-      </SectionTitle>
+      <PhotoBanner
+        image={revenuePhoto} eyebrow="Finance" icon="trending-up" position="center 50%"
+        title="Revenue & Cost Analytics"
+        subtitle="Department profitability, service mix, and payment trends"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <KPICard
