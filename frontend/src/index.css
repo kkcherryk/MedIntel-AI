@@ -80,8 +80,25 @@ aside * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
 .scan-sweep { animation: scan-sweep 3.2s ease-in-out infinite; }
 @keyframes pulse-trace { from { stroke-dashoffset: 1300; } to { stroke-dashoffset: 0; } }
 .pulse-trace { stroke-dasharray: 650 650; animation: pulse-trace 3.2s linear infinite; }
+/* Headline accent: blue gradient with a soft band of light drifting left to right */
+.text-shine {
+  background-image:
+    linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.85) 50%, transparent 58%),
+    linear-gradient(90deg, #7dd3fc, #93c5fd 50%, #a5b4fc);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 7s ease-in-out infinite;
+}
+@keyframes text-shine {
+  0%   { background-position: 110% 0, 0 0; }
+  75%  { background-position: -10% 0, 0 0; }
+  100% { background-position: -10% 0, 0 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up { animation: none; }
-  .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace { animation: none; }
+  .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace, .text-shine { animation: none; }
   .pulse-trace { stroke-dasharray: none; }
 }

@@ -89,7 +89,7 @@ export default function Landing() {
               </span>
               <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl md:text-[40px] lg:text-5xl xl:text-[60px] leading-[1.05]">
                 A smarter hospital starts with{" "}
-                <span className="bg-gradient-to-r from-sky-300 via-brand-300 to-indigo-300 bg-clip-text text-transparent">real-time intelligence.</span>
+                <span className="text-shine">real-time intelligence.</span>
               </h1>
               <p className="mt-6 text-[15px] sm:text-base leading-relaxed text-slate-300 max-w-[500px]">
                 Beds, blood, medicines, revenue and compliance in one place, with AI forecasts that tell you
