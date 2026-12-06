@@ -125,14 +125,14 @@ export default function HeroGraph() {
       {/* centre: the patient */}
       <div className="graph-pop absolute -translate-x-1/2 -translate-y-1/2 w-[74%] sm:w-[64%]"
         style={{ left: `${CENTER.x}%`, top: `${CENTER.y}%`, animationDelay: "0s" }}>
-        <div className="flex items-center gap-3 rounded-2xl bg-[#0e1d45] ring-1 ring-sky-300/40 px-3.5 sm:px-4 py-3 shadow-[0_20px_50px_-15px_rgba(37,99,235,0.55)]">
+        <div className="flex items-center gap-2.5 sm:gap-3 rounded-2xl bg-[#0e1d45] ring-1 ring-sky-300/40 px-3 sm:px-3.5 sm:px-4 py-3 shadow-[0_20px_50px_-15px_rgba(37,99,235,0.55)]">
           <span className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-gradient-to-br from-sky-400 to-brand-600 text-white font-semibold flex items-center justify-center text-sm">
             RK
             <span className="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#0e1d45] animate-pulse" />
           </span>
           <div className="min-w-0">
-            <div className="text-white font-semibold text-sm sm:text-base leading-tight whitespace-nowrap truncate">Ravi Kumar, 58</div>
-            <div className="text-slate-400 text-[11px] sm:text-xs mt-0.5 whitespace-nowrap truncate">Admitted 2 days ago · Cardiology</div>
+            <div className="text-white font-semibold text-sm sm:text-base leading-tight whitespace-nowrap">Ravi Kumar, 58</div>
+            <div className="text-slate-400 text-[11px] sm:text-xs mt-0.5 whitespace-nowrap truncate"><span className="hidden sm:inline">Admitted </span>2 days ago · Cardiology</div>
           </div>
         </div>
       </div>
