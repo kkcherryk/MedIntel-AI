@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getPlans } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/AppShell";
 import DnaHelix from "../components/DnaHelix";
 import heroImg from "../assets/banners/landing-hero.webp";
 import heartImg from "../assets/banners/heart.webp";
+import dashboardImg from "../assets/banners/dashboard-executive.webp";
 
 const MODULES = [
   { icon: "users", title: "Patients", text: "Footfall, admissions and repeat-visit trends at a glance." },
@@ -21,6 +24,46 @@ const STEPS = [
   ["Connect your data", "Upload CSVs for patients, inventory and revenue, or start with the demo hospital."],
   ["Get forecasts & alerts", "Prophet, ARIMA and anomaly models watch the numbers and flag what needs attention."],
   ["Act with confidence", "Each role sees its own modules, and the Copilot answers follow-up questions instantly."],
+];
+
+const TRUST = [
+  ["shield", "Role-based access", "Each person sees only the modules their role allows."],
+  ["lock", "Secure sign-in", "Passwords are hashed with bcrypt; sessions use signed tokens."],
+  ["grid", "Your data stays yours", "Every hospital's data is kept separate from every other."],
+  ["activity", "NABH readiness", "Licences and accreditation tracked before they lapse."],
+];
+
+const PREVIEW_POINTS = [
+  ["Hospital Health Score", "One number for the whole hospital, with the weakest area called out."],
+  ["Revenue trends", "Thirty days of revenue with unusual days flagged automatically."],
+  ["AI recommendations", "Plain-English next steps worked out from your own latest numbers."],
+];
+
+// Shown if the plan list can't be loaded (same values as the backend seed).
+const FALLBACK_PLANS = [
+  { key: "starter", name: "Starter", price_inr_per_month: 500, features: ["patients", "beds", "revenue"] },
+  { key: "professional", name: "Professional", price_inr_per_month: 2500,
+    features: ["patients", "beds", "revenue", "blood", "medicine", "compliance", "copilot", "upload", "alerts", "executive"] },
+  { key: "enterprise", name: "Enterprise", price_inr_per_month: 8000, features: ["*"] },
+];
+
+const FEATURE_NAMES = {
+  patients: "Patient analytics", beds: "Bed occupancy", revenue: "Revenue analytics",
+  blood: "Blood bank + forecasts", medicine: "Pharmacy + barcode scanner", compliance: "Compliance tracking",
+  copilot: "AI Copilot", upload: "CSV data import", alerts: "Smart alerts", executive: "Executive dashboard",
+};
+
+const FAQS = [
+  ["Do we need to install anything?",
+    "No. MedIntel AI runs in the browser. Upload CSV exports from your current systems and the dashboards fill in."],
+  ["What data do we need to start?",
+    "Patients, admissions, medicine stock, blood stock and revenue as CSV files. You can also open the demo hospital first and look around with sample data."],
+  ["How do the forecasts work?",
+    "Prophet and ARIMA models learn from your history to predict the next seven days, and anomaly detection flags unusual days in revenue and footfall."],
+  ["Who can see what?",
+    "The admin invites staff and picks each person's role. Each role sees only its own modules, and the AI Copilot follows the same limits."],
+  ["Can we change plans later?",
+    "Yes. Admins can upgrade or downgrade from the Pricing page at any time, and access to modules updates straight away."],
 ];
 
 const STATS = [
@@ -43,6 +86,52 @@ function Logo({ dark = false }) {
   );
 }
 
+function PricingPreview({ user }) {
+  const [plans, setPlans] = useState(FALLBACK_PLANS);
+  useEffect(() => {
+    getPlans().then((p) => { if (Array.isArray(p) && p.length) setPlans(p); }).catch(() => {});
+  }, []);
+  return (
+    <div className="mt-12 grid md:grid-cols-3 gap-5">
+      {plans.map((plan) => {
+        const all = plan.features.includes("*");
+        const featured = plan.key === "professional";
+        const list = all ? ["All modules, nothing locked", "AI Copilot", "Smart alerts", "Executive dashboard"] : plan.features.map((f) => FEATURE_NAMES[f] || f);
+        return (
+          <div key={plan.key}
+            className={`relative rounded-2xl p-7 flex flex-col ${featured
+              ? "bg-[#0b1736] text-white shadow-[0_30px_60px_-25px_rgba(11,23,54,0.7)] ring-1 ring-white/10"
+              : "bg-white ring-1 ring-slate-100 shadow-card"}`}>
+            {featured && (
+              <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-sky-400 to-brand-500 px-3 py-1 text-[11px] font-semibold text-white">Recommended</span>
+            )}
+            <div className={`text-sm font-semibold ${featured ? "text-sky-300" : "text-brand-600"}`}>{plan.name}</div>
+            <div className="mt-3 flex items-end gap-1">
+              <span className={`text-4xl font-semibold tracking-tight ${featured ? "text-white" : "text-slate-900"}`}>₹{plan.price_inr_per_month.toLocaleString("en-IN")}</span>
+              <span className={`text-sm mb-1 ${featured ? "text-slate-300" : "text-slate-500"}`}>/month per hospital</span>
+            </div>
+            <ul className="mt-6 space-y-2.5 text-sm flex-1">
+              {list.slice(0, 6).map((f) => (
+                <li key={f} className="flex items-start gap-2.5">
+                  <svg className={`mt-0.5 shrink-0 ${featured ? "text-sky-300" : "text-brand-600"}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+                  <span className={featured ? "text-slate-200" : "text-slate-600"}>{f}</span>
+                </li>
+              ))}
+              {list.length > 6 && <li className={`pl-6 text-xs ${featured ? "text-slate-400" : "text-slate-400"}`}>+ {list.length - 6} more</li>}
+            </ul>
+            <Link to={user ? "/pricing" : "/login?mode=signup"}
+              className={`mt-7 rounded-full text-center text-sm font-semibold px-5 py-3 transition ${featured
+                ? "bg-white text-slate-900 hover:bg-brand-50"
+                : "bg-slate-900 text-white hover:bg-slate-800"}`}>
+              {user ? "Choose plan" : "Start with " + plan.name}
+            </Link>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Landing() {
   const { user } = useAuth();
 
@@ -57,6 +146,7 @@ export default function Landing() {
             <a href="#modules" className="hover:text-slate-900">Modules</a>
             <a href="#how" className="hover:text-slate-900">How it works</a>
             <a href="#roles" className="hover:text-slate-900">For your team</a>
+            <a href="#pricing" className="hover:text-slate-900">Pricing</a>
           </div>
           <div className="flex items-center gap-2">
             {user ? (
@@ -131,8 +221,8 @@ export default function Landing() {
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {[["droplet", "Blood Bank"], ["package", "Pharmacy"], ["bed", "Beds"]].map(([icon, label]) => (
-                      <div key={label} className="flex items-center justify-center lg:justify-start gap-2 rounded-xl bg-white/90 px-2 lg:px-2.5 py-2">
-                        <span className="hidden lg:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
+                      <div key={label} className="flex items-center justify-center xl:justify-start gap-2 rounded-xl bg-white/90 px-2 xl:px-2.5 py-2">
+                        <span className="hidden xl:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
                         <span className="text-[12px] font-semibold text-slate-800 truncate">{label}</span>
                       </div>
                     ))}
@@ -142,6 +232,56 @@ export default function Landing() {
 
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Trust strip */}
+      <section className="max-w-7xl mx-auto px-6 -mt-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {TRUST.map(([icon, title, text]) => (
+            <div key={title} className="flex gap-3.5 rounded-2xl bg-white/80 backdrop-blur ring-1 ring-white shadow-card p-5">
+              <span className="w-10 h-10 shrink-0 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><Icon name={icon} size={18} /></span>
+              <div>
+                <div className="text-sm font-semibold text-slate-900">{title}</div>
+                <div className="text-xs text-slate-500 mt-1 leading-relaxed">{text}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Product preview */}
+      <section id="preview" className="max-w-7xl mx-auto px-6 pt-24 pb-4">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">See it in action</div>
+          <h2 className="mt-3 text-3xl sm:text-[40px] leading-tight font-semibold tracking-tight text-slate-900">
+            Your whole hospital on one screen.
+          </h2>
+          <p className="mt-4 text-slate-500">The real Executive dashboard, running on the demo hospital's data.</p>
+        </div>
+        <div className="relative mt-12">
+          <div className="absolute -inset-x-10 top-10 bottom-0 bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.25),transparent_65%)] blur-2xl" aria-hidden="true" />
+          <div className="relative rounded-2xl bg-[#0b1736] p-2 sm:p-2.5 shadow-[0_40px_90px_-30px_rgba(11,23,54,0.6)] ring-1 ring-white/10">
+            <div className="flex items-center gap-1.5 px-3 pb-2 pt-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-300/80" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+              <span className="ml-3 hidden sm:block flex-1 max-w-xs rounded-md bg-white/10 px-3 py-1 text-[11px] text-slate-300">MedIntel AI · Executive Dashboard</span>
+            </div>
+            <img src={dashboardImg} alt="MedIntel AI Executive dashboard with health score and revenue chart"
+              loading="lazy" className="w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="mt-10 grid md:grid-cols-3 gap-5">
+          {PREVIEW_POINTS.map(([title, text], i) => (
+            <div key={title} className="flex gap-4">
+              <span className="w-8 h-8 shrink-0 rounded-full bg-brand-600 text-white text-sm font-semibold flex items-center justify-center">{i + 1}</span>
+              <div>
+                <div className="font-semibold text-slate-900">{title}</div>
+                <div className="text-sm text-slate-500 mt-1 leading-relaxed">{text}</div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -234,6 +374,39 @@ export default function Landing() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">Pricing</div>
+          <h2 className="mt-3 text-3xl sm:text-[40px] leading-tight font-semibold tracking-tight text-slate-900">
+            Simple plans that grow with you.
+          </h2>
+          <p className="mt-4 text-slate-500">Start small and switch plans any time. Prices in rupees, billed monthly.</p>
+        </div>
+        <PricingPreview user={user} />
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="max-w-3xl mx-auto px-6 pb-20">
+        <div className="text-center">
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">FAQ</div>
+          <h2 className="mt-3 text-3xl sm:text-[40px] leading-tight font-semibold tracking-tight text-slate-900">Questions, answered.</h2>
+        </div>
+        <div className="mt-10 rounded-2xl bg-white ring-1 ring-slate-100 shadow-card divide-y divide-slate-100">
+          {FAQS.map(([q, a]) => (
+            <details key={q} className="group px-6 py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+                {q}
+                <span className="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center transition group-open:rotate-45">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </summary>
+              <p className="mt-3 text-sm text-slate-500 leading-relaxed pr-10">{a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

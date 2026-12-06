@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { usePlan } from "../context/PlanContext";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import CopilotDrawer from "./CopilotDrawer";
 
 // Sidebar, grouped by area of the hospital. `feature` ties an item to a
@@ -245,7 +245,9 @@ export default function AppShell() {
             {permError && (
               <div className="mb-6 text-sm text-rose-700 bg-rose-50 ring-1 ring-rose-200 rounded-xl px-4 py-3">{permError}</div>
             )}
-            <Outlet />
+            <Suspense fallback={<div className="py-24 flex justify-center"><span className="w-7 h-7 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin" /></div>}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

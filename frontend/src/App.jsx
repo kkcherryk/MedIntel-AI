@@ -1,24 +1,27 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { PlanProvider, usePlan } from "./context/PlanContext";
 import AppShell from "./components/AppShell";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
-import Overview from "./pages/Overview";
-import Patients from "./pages/Patients";
-import Beds from "./pages/Beds";
-import Blood from "./pages/Blood";
-import Medicine from "./pages/Medicine";
-import MedicineScan from "./pages/MedicineScan";
-import Revenue from "./pages/Revenue";
-import Alerts from "./pages/Alerts";
-import Compliance from "./pages/Compliance";
-import DataImport from "./pages/DataImport";
-import Pricing from "./pages/Pricing";
-import Billing from "./pages/Billing";
-import Executive from "./pages/Executive";
-import Team from "./pages/Team";
 import { Loading, NoAccess } from "./components/Common";
+
+// Dashboard pages load on demand, so the public pages stay light.
+const Overview = lazy(() => import("./pages/Overview"));
+const Patients = lazy(() => import("./pages/Patients"));
+const Beds = lazy(() => import("./pages/Beds"));
+const Blood = lazy(() => import("./pages/Blood"));
+const Medicine = lazy(() => import("./pages/Medicine"));
+const MedicineScan = lazy(() => import("./pages/MedicineScan"));
+const Revenue = lazy(() => import("./pages/Revenue"));
+const Alerts = lazy(() => import("./pages/Alerts"));
+const Compliance = lazy(() => import("./pages/Compliance"));
+const DataImport = lazy(() => import("./pages/DataImport"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Billing = lazy(() => import("./pages/Billing"));
+const Executive = lazy(() => import("./pages/Executive"));
+const Team = lazy(() => import("./pages/Team"));
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
@@ -45,6 +48,7 @@ function AdminRoute({ children }) {
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<Loading />}>
     <Routes>
       <Route path="/welcome" element={<Landing />} />
       <Route path="/login" element={<Login />} />
@@ -72,6 +76,7 @@ function AppRoutes() {
         <Route path="team" element={<AdminRoute><Team /></AdminRoute>} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 
