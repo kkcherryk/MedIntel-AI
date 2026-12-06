@@ -42,21 +42,6 @@ function Logo({ dark = false }) {
   );
 }
 
-function Sparkline() {
-  return (
-    <svg viewBox="0 0 160 44" className="w-full h-11 mt-2" aria-hidden="true">
-      <defs>
-        <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d="M0 34 C20 30 28 38 44 30 S70 14 88 22 S118 30 132 14 S152 8 160 6 L160 44 L0 44 Z" fill="url(#spark-fill)" />
-      <path d="M0 34 C20 30 28 38 44 30 S70 14 88 22 S118 30 132 14 S152 8 160 6" fill="none" stroke="#3b82f6" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export default function Landing() {
   const { user } = useAuth();
 
@@ -134,7 +119,7 @@ export default function Landing() {
             {/* visual */}
             <div className="relative mx-auto w-full max-w-[460px] lg:max-w-none">
               <div className="relative aspect-[4/5] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
-                <img src={heroImg} alt="Doctor reviewing hospital data on a tablet" className="absolute inset-0 w-full h-full object-cover banner-zoom" />
+                <img src={heroImg} alt="Doctor checking a patient's blood pressure" className="absolute inset-0 w-full h-full object-cover banner-zoom" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#071027]/85 via-transparent to-transparent" />
 
                 {/* live modules strip */}
@@ -154,30 +139,6 @@ export default function Landing() {
                 </div>
               </div>
 
-              {/* copilot card */}
-              <div className="hidden sm:block absolute -left-6 xl:-left-14 top-8 w-[230px] rounded-2xl bg-gradient-to-br from-brand-500 to-sky-600 text-white p-4 shadow-[0_20px_50px_-12px_rgba(37,99,235,0.6)] ring-1 ring-white/20">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><Icon name="sparkle" size={16} /></div>
-                  <div>
-                    <div className="text-[13px] font-semibold leading-tight">MedIntel Copilot</div>
-                    <div className="text-[11px] text-white/70">AI hospital assistant</div>
-                  </div>
-                </div>
-                <p className="text-sm font-medium leading-snug mt-3">Which medicines expire this week?</p>
-                <div className="mt-2.5 rounded-xl bg-white/15 ring-1 ring-white/20 px-3 py-2 text-[12px] leading-snug text-white/90">
-                  6 batches expire in 7 days. Earliest: Amoxicillin, Friday.
-                </div>
-              </div>
-
-              {/* health score card */}
-              <div className="hidden sm:block absolute -right-3 xl:-right-6 top-[38%] w-[200px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)]">
-                <div className="text-xs font-semibold text-slate-500">Hospital Health Score</div>
-                <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-3xl font-bold text-slate-900 tracking-tight">82<span className="text-sm text-slate-400 font-medium">/100</span></span>
-                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-full px-2 py-0.5">↑ 4 pts</span>
-                </div>
-                <Sparkline />
-              </div>
             </div>
           </div>
         </div>
