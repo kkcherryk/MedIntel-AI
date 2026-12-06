@@ -98,38 +98,21 @@ aside * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
   75%  { background-position: -10% 0, 0 0; }
   100% { background-position: -10% 0, 0 0; }
 }
-/* Landing: beating heart over a shimmering, dotted triangle */
-.heart-tri {
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: linear-gradient(160deg, #1e3a8a, #2563eb 45%, #38bdf8 80%, #7dd3fc);
-  background-size: 200% 200%;
-  animation: tri-flow 14s ease-in-out infinite alternate;
+/* Landing: beating heart that slowly turns side to side */
+.heart-turn { animation: heart-turn 10s ease-in-out infinite; transform-style: preserve-3d; }
+@keyframes heart-turn {
+  0%, 100% { transform: perspective(1000px) translateY(0) rotateY(-22deg) rotateZ(-1.5deg); }
+  50%      { transform: perspective(1000px) translateY(-14px) rotateY(22deg) rotateZ(1.5deg); }
 }
-.heart-tri::before {
-  content: ""; position: absolute; inset: 0;
-  background-image:
-    radial-gradient(ellipse 60px 22px at 30% 40%, rgba(255,255,255,0.35), transparent 70%),
-    radial-gradient(ellipse 90px 26px at 70% 65%, rgba(255,255,255,0.25), transparent 70%),
-    radial-gradient(ellipse 50px 18px at 45% 85%, rgba(255,255,255,0.3), transparent 70%);
-  background-size: 260px 180px, 320px 220px, 240px 160px;
-  animation: tri-caustics 12s linear infinite;
+.heart-sheen {
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.55) 48%, transparent 66%);
+  background-size: 260% 100%;
+  mix-blend-mode: soft-light;
+  animation: heart-sheen 10s ease-in-out infinite;
 }
-.heart-tri::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.5px);
-  background-size: 6px 6px;
-  mix-blend-mode: overlay;
-}
-@keyframes tri-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-@keyframes tri-caustics {
-  from { background-position: 0 0, 0 0, 0 0; }
-  to   { background-position: 260px 180px, -320px 220px, 240px -160px; }
-}
-.heart-float { animation: heart-float 9s ease-in-out infinite; }
-@keyframes heart-float {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50%      { transform: translateY(-14px) rotate(2deg); }
-}
+@keyframes heart-sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+.heart-shadow { animation: heart-shadow 10s ease-in-out infinite; }
+@keyframes heart-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.82); opacity: 0.6; } }
 .heart-beat { transform-origin: 50% 60%; animation: heart-beat 1.6s ease-in-out infinite; }
 @keyframes heart-beat {
   0%, 100% { transform: scale(1); }
@@ -143,6 +126,6 @@ aside * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up { animation: none; }
   .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace, .text-shine,
-  .heart-tri, .heart-tri::before, .heart-float, .heart-beat, .heart-glow { animation: none; }
+  .heart-turn, .heart-sheen, .heart-shadow, .heart-beat, .heart-glow { animation: none; }
   .pulse-trace { stroke-dasharray: none; }
 }

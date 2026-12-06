@@ -192,15 +192,20 @@ export default function Landing() {
 
           {/* beating heart */}
           <div className="relative mx-auto w-full max-w-[520px]">
-            <div className="relative aspect-[1/0.92]">
-              <div className="heart-tri absolute inset-x-0 bottom-0 top-0" aria-hidden="true" />
-              <div className="heart-glow absolute left-[25%] top-[34%] w-[50%] h-[50%] rounded-full bg-sky-400/40 blur-3xl" aria-hidden="true" />
-              <div className="heart-float absolute left-[26%] top-[17%] w-[48%]">
-                <img src={heartImg} alt="Anatomical human heart" className="heart-beat w-full drop-shadow-[0_25px_35px_rgba(11,23,54,0.35)]" />
+            <div className="relative aspect-[1/0.95]">
+              <div className="heart-glow absolute left-[20%] top-[22%] w-[60%] h-[56%] rounded-full bg-sky-400/40 blur-3xl" aria-hidden="true" />
+              <div className="heart-shadow absolute left-[30%] bottom-[1%] w-[40%] h-[7%] rounded-[50%] bg-[#0b1736]/25 blur-md" aria-hidden="true" />
+              <div className="heart-turn absolute left-[21%] top-[2%] w-[58%]">
+                <div className="heart-beat relative">
+                  <img src={heartImg} alt="Anatomical human heart" className="w-full drop-shadow-[0_20px_30px_rgba(11,23,54,0.3)]" />
+                  {/* moving highlight, masked to the heart's own shape, sells the turn */}
+                  <div className="heart-sheen absolute inset-0 pointer-events-none" aria-hidden="true"
+                    style={{ WebkitMaskImage: `url(${heartImg})`, maskImage: `url(${heartImg})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }} />
+                </div>
               </div>
             </div>
             <Link to={user ? "/" : "/login?mode=signup"}
-              className="mt-0 flex items-center justify-between bg-[#0b1736] text-white px-6 py-4 hover:bg-[#102a5c] transition">
+              className="mt-4 flex items-center justify-between rounded-2xl bg-[#0b1736] text-white px-6 py-4 hover:bg-[#102a5c] transition">
               <span className="text-[15px] font-semibold">Feel your hospital's pulse, live</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
             </Link>
