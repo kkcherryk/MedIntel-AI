@@ -98,8 +98,51 @@ aside * { scrollbar-color: rgba(255,255,255,0.15) transparent; }
   75%  { background-position: -10% 0, 0 0; }
   100% { background-position: -10% 0, 0 0; }
 }
+/* Landing: beating heart over a shimmering, dotted triangle */
+.heart-tri {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, #1e3a8a, #2563eb 45%, #38bdf8 80%, #7dd3fc);
+  background-size: 200% 200%;
+  animation: tri-flow 14s ease-in-out infinite alternate;
+}
+.heart-tri::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(ellipse 60px 22px at 30% 40%, rgba(255,255,255,0.35), transparent 70%),
+    radial-gradient(ellipse 90px 26px at 70% 65%, rgba(255,255,255,0.25), transparent 70%),
+    radial-gradient(ellipse 50px 18px at 45% 85%, rgba(255,255,255,0.3), transparent 70%);
+  background-size: 260px 180px, 320px 220px, 240px 160px;
+  animation: tri-caustics 12s linear infinite;
+}
+.heart-tri::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.5px);
+  background-size: 6px 6px;
+  mix-blend-mode: overlay;
+}
+@keyframes tri-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes tri-caustics {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 260px 180px, -320px 220px, 240px -160px; }
+}
+.heart-float { animation: heart-float 9s ease-in-out infinite; }
+@keyframes heart-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-14px) rotate(2deg); }
+}
+.heart-beat { transform-origin: 50% 60%; animation: heart-beat 1.6s ease-in-out infinite; }
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.045); }
+  22% { transform: scale(1.005); }
+  32% { transform: scale(1.03); }
+  50% { transform: scale(1); }
+}
+.heart-glow { animation: heart-glow 1.6s ease-in-out infinite; }
+@keyframes heart-glow { 0%, 100% { opacity: 0.55; } 14% { opacity: 1; } 34% { opacity: 0.85; } 55% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up { animation: none; }
-  .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace, .text-shine { animation: none; }
+  .banner-zoom, .banner-pan, .scan-sweep, .pulse-trace, .text-shine,
+  .heart-tri, .heart-tri::before, .heart-float, .heart-beat, .heart-glow { animation: none; }
   .pulse-trace { stroke-dasharray: none; }
 }

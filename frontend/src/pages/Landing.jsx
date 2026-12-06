@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/AppShell";
 import DnaHelix from "../components/DnaHelix";
 import heroImg from "../assets/banners/landing-hero.webp";
+import heartImg from "../assets/banners/heart.webp";
 
 const MODULES = [
   { icon: "users", title: "Patients", text: "Footfall, admissions and repeat-visit trends at a glance." },
@@ -170,18 +171,40 @@ export default function Landing() {
 
       {/* How it works */}
       <section id="how" className="max-w-7xl mx-auto px-6 py-20">
-        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">How it works</div>
-        <h2 className="mt-3 text-3xl sm:text-[40px] leading-tight font-semibold tracking-tight text-slate-900 max-w-2xl">
-          From spreadsheets to signal in three steps.
-        </h2>
-        <div className="mt-12 grid lg:grid-cols-3 gap-5">
-          {STEPS.map(([title, text], i) => (
-            <div key={title} className="rounded-2xl bg-white ring-1 ring-slate-100 shadow-card p-7">
-              <div className="text-5xl font-light tracking-tight text-slate-900">0{i + 1}</div>
-              <h3 className="mt-6 text-xl font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm text-slate-500 leading-relaxed">{text}</p>
+        <div className="grid lg:grid-cols-[1fr_0.95fr] gap-14 items-center">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">How it works</div>
+            <h2 className="mt-3 text-3xl sm:text-[40px] leading-tight font-semibold tracking-tight text-slate-900 max-w-xl">
+              From spreadsheets to signal in three steps.
+            </h2>
+            <div className="mt-10 rounded-2xl bg-white ring-1 ring-slate-100 shadow-card divide-y divide-slate-100">
+              {STEPS.map(([title, text], i) => (
+                <div key={title} className="flex gap-6 p-6 sm:p-7">
+                  <div className="text-4xl font-light tracking-tight text-brand-600 w-12 shrink-0">0{i + 1}</div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                    <p className="mt-1.5 text-sm text-slate-500 leading-relaxed">{text}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          {/* beating heart */}
+          <div className="relative mx-auto w-full max-w-[520px]">
+            <div className="relative aspect-[1/0.92]">
+              <div className="heart-tri absolute inset-x-0 bottom-0 top-0" aria-hidden="true" />
+              <div className="heart-glow absolute left-[25%] top-[34%] w-[50%] h-[50%] rounded-full bg-sky-400/40 blur-3xl" aria-hidden="true" />
+              <div className="heart-float absolute left-[26%] top-[17%] w-[48%]">
+                <img src={heartImg} alt="Anatomical human heart" className="heart-beat w-full drop-shadow-[0_25px_35px_rgba(11,23,54,0.35)]" />
+              </div>
+            </div>
+            <Link to={user ? "/" : "/login?mode=signup"}
+              className="mt-0 flex items-center justify-between bg-[#0b1736] text-white px-6 py-4 hover:bg-[#102a5c] transition">
+              <span className="text-[15px] font-semibold">Feel your hospital's pulse, live</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+            </Link>
+          </div>
         </div>
       </section>
 
