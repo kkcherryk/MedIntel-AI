@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/AppShell";
 import DnaHelix from "../components/DnaHelix";
+import heroImg from "../assets/banners/landing-hero.webp";
 
 const MODULES = [
   { icon: "users", title: "Patients", text: "Footfall, admissions and repeat-visit trends at a glance." },
@@ -89,93 +90,95 @@ export default function Landing() {
       </header>
 
       {/* Hero */}
-      <section id="top" className="relative max-w-7xl mx-auto px-6 pt-8 pb-20">
-        {/* giant faded wordmark */}
-        <div
-          aria-hidden="true"
-          className="select-none text-center font-extrabold leading-none tracking-tight text-[18vw] xl:text-[220px] bg-gradient-to-b from-brand-500/25 to-sky-500/5 bg-clip-text text-transparent"
-        >
-          MEDINTEL
-        </div>
+      <section id="top" className="relative max-w-7xl mx-auto px-6 pt-6 pb-20">
+        <div className="relative rounded-[32px] overflow-hidden bg-[linear-gradient(135deg,#071027_0%,#0b1736_45%,#122d66_100%)] shadow-[0_30px_80px_-20px_rgba(10,30,70,0.55)] ring-1 ring-white/10">
+          <DnaHelix className="absolute inset-0 w-full h-full opacity-70" cx={0.5} cxWide={0.52} tilt={-0.35} intensity={0.8} />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_45%,rgba(7,16,39,0.92),transparent_55%)]" />
+          <div className="absolute -top-32 right-1/4 w-[420px] h-[420px] rounded-full bg-brand-500/20 blur-[120px]" aria-hidden="true" />
 
-        <div className="relative -mt-[9vw] xl:-mt-[110px]">
-          {/* hero panel */}
-          <div className="relative xl:mx-24 rounded-[28px] overflow-hidden bg-[linear-gradient(135deg,#0b1736_0%,#102a5c_55%,#1e3a8a_100%)] shadow-[0_30px_80px_-20px_rgba(10,40,70,0.55)] ring-1 ring-white/10">
-            <DnaHelix className="absolute inset-0 w-full h-full" cx={0.62} cxWide={0.74} tilt={-0.5} intensity={1.1} />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_40%,rgba(8,18,48,0.85),transparent_60%)]" />
-
-            <div className="relative px-7 sm:px-12 xl:pl-40 pt-14 pb-8 min-h-[600px] flex flex-col">
+          <div className="relative grid lg:grid-cols-[1.08fr_0.92fr] gap-10 lg:gap-6 px-7 sm:px-12 pt-12 sm:pt-16 pb-10 lg:pb-14">
+            {/* copy */}
+            <div className="flex flex-col justify-center">
               <span className="self-start inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand-100">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-300 animate-pulse" /> Your Hospital Intelligence Partner
               </span>
-              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl lg:text-[58px] leading-[1.06] max-w-[620px]">
-                A Smarter Hospital Starts With Real-Time Intelligence.
+              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl xl:text-[60px] leading-[1.05]">
+                A smarter hospital starts with{" "}
+                <span className="bg-gradient-to-r from-sky-300 via-brand-300 to-indigo-300 bg-clip-text text-transparent">real-time intelligence.</span>
               </h1>
-              <p className="mt-6 text-[15px] leading-relaxed text-slate-300 max-w-[480px]">
+              <p className="mt-6 text-[15px] sm:text-base leading-relaxed text-slate-300 max-w-[500px]">
                 Beds, blood, medicines, revenue and compliance in one place, with AI forecasts that tell you
                 what happens next week, not just what happened last week.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to={user ? "/" : "/login?mode=signup"} className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 text-sm font-semibold px-6 py-3 hover:bg-brand-50 transition">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500" /> {user ? "Open dashboard" : "Start free"}
+                  {user ? "Open dashboard" : "Start free"}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </Link>
                 <a href="#modules" className="inline-flex items-center gap-2 rounded-full bg-white/10 text-white ring-1 ring-white/20 backdrop-blur text-sm font-semibold px-6 py-3 hover:bg-white/15 transition">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/70" /> Explore modules
+                  Explore modules
                 </a>
               </div>
 
-              {/* stats strip */}
-              <div className="mt-auto pt-14">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 rounded-2xl bg-white/[0.07] ring-1 ring-white/15 backdrop-blur-md px-6 py-5">
-                  {STATS.map(([k, v]) => (
-                    <div key={v}>
-                      <div className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">{k}</div>
-                      <div className="text-xs text-slate-300 mt-1">{v}</div>
-                    </div>
-                  ))}
+              {/* stats */}
+              <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-5 border-t border-white/10 pt-6">
+                {STATS.map(([k, v], i) => (
+                  <div key={v} className={i > 0 ? "sm:border-l sm:border-white/10 sm:pl-5" : ""}>
+                    <div className="text-2xl sm:text-[28px] font-semibold text-white tracking-tight">{k}</div>
+                    <div className="text-xs text-slate-400 mt-1">{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* visual */}
+            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-none">
+              <div className="relative aspect-[4/5] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
+                <img src={heroImg} alt="Doctor reviewing hospital data on a tablet" className="absolute inset-0 w-full h-full object-cover banner-zoom" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071027]/85 via-transparent to-transparent" />
+
+                {/* live modules strip */}
+                <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/10 backdrop-blur-xl ring-1 ring-white/20 p-3">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-200 px-1">
+                    <span>Live modules</span>
+                    <span className="inline-flex items-center gap-1.5 normal-case tracking-normal text-emerald-300"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />All systems on</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {[["droplet", "Blood Bank"], ["package", "Pharmacy"], ["bed", "Beds"]].map(([icon, label]) => (
+                      <div key={label} className="flex items-center justify-center sm:justify-start gap-2 rounded-xl bg-white/90 px-2 sm:px-2.5 py-2">
+                        <span className="hidden sm:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
+                        <span className="text-[12px] font-semibold text-slate-800 truncate">{label}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* floating cards (wide screens) */}
-          <div className="hidden xl:block absolute left-0 top-16 w-[240px] rounded-2xl bg-gradient-to-br from-brand-500 to-sky-600 text-white p-4 shadow-[0_20px_50px_-12px_rgba(14,116,144,0.55)] ring-1 ring-white/20">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><Icon name="sparkle" size={18} /></div>
-              <div>
-                <div className="text-sm font-semibold leading-tight">MedIntel Copilot</div>
-                <div className="text-[11px] text-white/70">AI hospital assistant</div>
+              {/* copilot card */}
+              <div className="hidden sm:block absolute -left-6 xl:-left-14 top-8 w-[230px] rounded-2xl bg-gradient-to-br from-brand-500 to-sky-600 text-white p-4 shadow-[0_20px_50px_-12px_rgba(37,99,235,0.6)] ring-1 ring-white/20">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><Icon name="sparkle" size={16} /></div>
+                  <div>
+                    <div className="text-[13px] font-semibold leading-tight">MedIntel Copilot</div>
+                    <div className="text-[11px] text-white/70">AI hospital assistant</div>
+                  </div>
+                </div>
+                <p className="text-sm font-medium leading-snug mt-3">Which medicines expire this week?</p>
+                <div className="mt-2.5 rounded-xl bg-white/15 ring-1 ring-white/20 px-3 py-2 text-[12px] leading-snug text-white/90">
+                  6 batches expire in 7 days. Earliest: Amoxicillin, Friday.
+                </div>
+              </div>
+
+              {/* health score card */}
+              <div className="hidden sm:block absolute -right-3 xl:-right-6 top-[38%] w-[200px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)]">
+                <div className="text-xs font-semibold text-slate-500">Hospital Health Score</div>
+                <div className="flex items-center justify-between mt-1.5">
+                  <span className="text-3xl font-bold text-slate-900 tracking-tight">82<span className="text-sm text-slate-400 font-medium">/100</span></span>
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-full px-2 py-0.5">↑ 4 pts</span>
+                </div>
+                <Sparkline />
               </div>
             </div>
-            <p className="text-[15px] font-medium leading-snug mt-3">Which medicines expire this week?</p>
-            <div className="mt-3 flex items-center justify-between rounded-full bg-white/15 ring-1 ring-white/20 pl-3.5 pr-1 py-1">
-              <span className="text-xs text-white/70">Ask a question…</span>
-              <span className="w-7 h-7 rounded-full bg-white text-brand-600 flex items-center justify-center">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg>
-              </span>
-            </div>
-          </div>
-
-          <div className="hidden xl:block absolute left-0 bottom-36 w-[240px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_-12px_rgba(15,40,60,0.35)] ring-1 ring-slate-100">
-            <div className="text-sm font-semibold text-slate-800">Hospital Health Score</div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-3xl font-bold text-slate-900 tracking-tight">82<span className="text-base text-slate-400 font-medium">/100</span></span>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-full px-2 py-1">↑ 4 pts</span>
-            </div>
-            <Sparkline />
-          </div>
-
-          <div className="hidden xl:block absolute right-0 top-[34%] w-[270px] rounded-2xl bg-white/15 backdrop-blur-xl ring-1 ring-white/40 p-4 shadow-[0_20px_50px_-12px_rgba(15,40,60,0.4)]">
-            <div className="text-sm font-semibold text-white mb-3">Live Modules</div>
-            {[["droplet", "Blood Bank"], ["package", "Pharmacy"], ["bed", "Bed Management"]].map(([icon, label]) => (
-              <div key={label} className="flex items-center gap-3 rounded-xl bg-white/90 px-3 py-2.5 mb-2 last:mb-0">
-                <span className="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center"><Icon name={icon} size={16} /></span>
-                <span className="flex-1 text-sm font-semibold text-slate-800">{label}</span>
-                <span className="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
-                </span>
-              </div>
-            ))}
           </div>
         </div>
       </section>
