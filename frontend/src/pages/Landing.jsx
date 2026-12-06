@@ -77,17 +77,17 @@ export default function Landing() {
       {/* Hero */}
       <section id="top" className="relative max-w-7xl mx-auto px-6 pt-6 pb-20">
         <div className="relative rounded-[32px] overflow-hidden bg-[linear-gradient(135deg,#071027_0%,#0b1736_45%,#122d66_100%)] shadow-[0_30px_80px_-20px_rgba(10,30,70,0.55)] ring-1 ring-white/10">
-          <DnaHelix className="absolute inset-0 w-full h-full opacity-70" cx={0.5} cxWide={0.52} tilt={-0.35} intensity={0.8} />
+          <DnaHelix className="absolute inset-0 w-full h-full opacity-70 [mask-image:linear-gradient(to_right,transparent_0%,transparent_40%,black_68%)]" cx={0.9} cxWide={0.6} tilt={-0.35} intensity={0.8} />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_45%,rgba(7,16,39,0.92),transparent_55%)]" />
           <div className="absolute -top-32 right-1/4 w-[420px] h-[420px] rounded-full bg-brand-500/20 blur-[120px]" aria-hidden="true" />
 
-          <div className="relative grid lg:grid-cols-[1.08fr_0.92fr] gap-10 lg:gap-6 px-7 sm:px-12 pt-12 sm:pt-16 pb-10 lg:pb-14">
+          <div className="relative grid md:grid-cols-[1.1fr_0.9fr] md:items-center gap-10 md:gap-8 lg:gap-6 px-7 sm:px-10 lg:px-12 pt-12 sm:pt-16 pb-10 lg:pb-14">
             {/* copy */}
             <div className="flex flex-col justify-center">
               <span className="self-start inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand-100">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-300 animate-pulse" /> Your Hospital Intelligence Partner
               </span>
-              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl xl:text-[60px] leading-[1.05]">
+              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl md:text-[40px] lg:text-5xl xl:text-[60px] leading-[1.05]">
                 A smarter hospital starts with{" "}
                 <span className="bg-gradient-to-r from-sky-300 via-brand-300 to-indigo-300 bg-clip-text text-transparent">real-time intelligence.</span>
               </h1>
@@ -106,9 +106,9 @@ export default function Landing() {
               </div>
 
               {/* stats */}
-              <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-5 border-t border-white/10 pt-6">
+              <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-y-5 border-t border-white/10 pt-6">
                 {STATS.map(([k, v], i) => (
-                  <div key={v} className={i > 0 ? "sm:border-l sm:border-white/10 sm:pl-5" : ""}>
+                  <div key={v} className={i > 0 ? "lg:border-l lg:border-white/10 lg:pl-5" : ""}>
                     <div className="text-2xl sm:text-[28px] font-semibold text-white tracking-tight">{k}</div>
                     <div className="text-xs text-slate-400 mt-1">{v}</div>
                   </div>
@@ -117,7 +117,7 @@ export default function Landing() {
             </div>
 
             {/* visual */}
-            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-none">
+            <div className="relative mx-auto w-full max-w-[460px] md:max-w-none">
               <div className="relative aspect-[4/5] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
                 <img src={heroImg} alt="Doctor checking a patient's blood pressure" className="absolute inset-0 w-full h-full object-cover banner-zoom" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#071027]/85 via-transparent to-transparent" />
@@ -130,8 +130,8 @@ export default function Landing() {
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {[["droplet", "Blood Bank"], ["package", "Pharmacy"], ["bed", "Beds"]].map(([icon, label]) => (
-                      <div key={label} className="flex items-center justify-center sm:justify-start gap-2 rounded-xl bg-white/90 px-2 sm:px-2.5 py-2">
-                        <span className="hidden sm:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
+                      <div key={label} className="flex items-center justify-center lg:justify-start gap-2 rounded-xl bg-white/90 px-2 lg:px-2.5 py-2">
+                        <span className="hidden lg:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
                         <span className="text-[12px] font-semibold text-slate-800 truncate">{label}</span>
                       </div>
                     ))}
