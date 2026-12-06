@@ -1,9 +1,23 @@
 services:
   - type: web
     name: medintel-ai-backend
-    env: python
+    runtime: python
+    plan: free
+    rootDir: backend
+    autoDeployTrigger: commit
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
+      - key: SEED_DEMO
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://medintel-ai-app.web.app,https://medintel-ai-app.firebaseapp.com,http://localhost:5173
+      # Set these in the Render dashboard (never commit real values):
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
