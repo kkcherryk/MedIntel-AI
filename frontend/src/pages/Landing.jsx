@@ -4,7 +4,7 @@ import { getPlans } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/AppShell";
 import DnaHelix from "../components/DnaHelix";
-import heroImg from "../assets/banners/landing-hero.webp";
+import HeroGraph from "../components/HeroGraph";
 import heartImg from "../assets/banners/heart.webp";
 import dashboardImg from "../assets/banners/dashboard-executive.webp";
 
@@ -179,19 +179,19 @@ export default function Landing() {
       {/* Hero */}
       <section id="top" className="relative max-w-7xl mx-auto px-6 pt-6 pb-20">
         <div className="relative rounded-[32px] overflow-hidden bg-[linear-gradient(135deg,#071027_0%,#0b1736_45%,#122d66_100%)] shadow-[0_30px_80px_-20px_rgba(10,30,70,0.55)] ring-1 ring-white/10">
-          <DnaHelix className="absolute inset-0 w-full h-full opacity-70 [mask-image:linear-gradient(to_right,transparent_0%,transparent_40%,black_68%)]" cx={0.9} cxWide={0.6} tilt={-0.35} intensity={0.8} />
+          <DnaHelix className="absolute inset-0 w-full h-full opacity-40 [mask-image:linear-gradient(to_right,transparent_0%,transparent_40%,black_68%)]" cx={0.9} cxWide={0.6} tilt={-0.35} intensity={0.8} />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_45%,rgba(7,16,39,0.92),transparent_55%)]" />
           <div className="absolute -top-32 right-1/4 w-[420px] h-[420px] rounded-full bg-brand-500/20 blur-[120px]" aria-hidden="true" />
 
-          <div className="relative grid md:grid-cols-[1.1fr_0.9fr] md:items-center gap-10 md:gap-8 lg:gap-6 px-7 sm:px-10 lg:px-12 pt-12 sm:pt-16 pb-10 lg:pb-14">
+          <div className="relative grid lg:grid-cols-[1fr_1.05fr] lg:items-center gap-10 lg:gap-6 px-7 sm:px-10 lg:px-12 pt-12 sm:pt-16 pb-10 lg:pb-14">
             {/* copy */}
             <div className="flex flex-col justify-center">
               <span className="self-start inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand-100">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-300 animate-pulse" /> Your Hospital Intelligence Partner
               </span>
-              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl md:text-[40px] lg:text-5xl xl:text-[60px] leading-[1.05]">
+              <h1 className="mt-6 text-white font-semibold tracking-tight text-4xl sm:text-5xl xl:text-[60px] leading-[1.05]">
                 A smarter hospital starts with{" "}
-                <span className="text-shine">real-time intelligence.</span>
+                <span className="text-shine"><span className="whitespace-nowrap">real-time</span> intelligence.</span>
               </h1>
               <p className="mt-6 text-[15px] sm:text-base leading-relaxed text-slate-300 max-w-[500px]">
                 Beds, blood, medicines, revenue and compliance in one place, with AI forecasts that tell you
@@ -218,30 +218,8 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* visual */}
-            <div className="relative mx-auto w-full max-w-[460px] md:max-w-none">
-              <div className="relative aspect-[4/5] rounded-[26px] overflow-hidden ring-1 ring-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
-                <img src={heroImg} alt="Doctor checking a patient's blood pressure" className="absolute inset-0 w-full h-full object-cover banner-zoom" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071027]/85 via-transparent to-transparent" />
-
-                {/* live modules strip */}
-                <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/10 backdrop-blur-xl ring-1 ring-white/20 p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-200 px-1">
-                    <span>Live modules</span>
-                    <span className="inline-flex items-center gap-1.5 normal-case tracking-normal text-emerald-300"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />All systems on</span>
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    {[["droplet", "Blood Bank"], ["package", "Pharmacy"], ["bed", "Beds"]].map(([icon, label]) => (
-                      <div key={label} className="flex items-center justify-center xl:justify-start gap-2 rounded-xl bg-white/90 px-2 xl:px-2.5 py-2">
-                        <span className="hidden xl:flex w-7 h-7 shrink-0 rounded-lg bg-brand-50 text-brand-600 items-center justify-center"><Icon name={icon} size={14} /></span>
-                        <span className="text-[12px] font-semibold text-slate-800 truncate">{label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-            </div>
+            {/* visual: how MedIntel connects one patient's records */}
+            <HeroGraph />
           </div>
         </div>
       </section>
