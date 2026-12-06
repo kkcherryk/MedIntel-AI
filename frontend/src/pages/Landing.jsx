@@ -193,16 +193,10 @@ export default function Landing() {
           {/* beating heart */}
           <div className="relative mx-auto w-full max-w-[520px]">
             <div className="relative aspect-[1/0.95]">
-              <div className="heart-glow absolute left-[20%] top-[22%] w-[60%] h-[56%] rounded-full bg-sky-400/40 blur-3xl" aria-hidden="true" />
-              <div className="heart-shadow absolute left-[30%] bottom-[1%] w-[40%] h-[7%] rounded-[50%] bg-[#0b1736]/25 blur-md" aria-hidden="true" />
-              <div className="heart-turn absolute left-[21%] top-[2%] w-[58%]">
-                <div className="heart-beat relative">
-                  <img src={heartImg} alt="Anatomical human heart" className="w-full drop-shadow-[0_20px_30px_rgba(11,23,54,0.3)]" />
-                  {/* moving highlight, masked to the heart's own shape, sells the turn */}
-                  <div className="heart-sheen absolute inset-0 pointer-events-none" aria-hidden="true"
-                    style={{ WebkitMaskImage: `url(${heartImg})`, maskImage: `url(${heartImg})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }} />
-                </div>
-              </div>
+              <div className="absolute left-[20%] top-[22%] w-[60%] h-[56%] rounded-full bg-sky-400/35 blur-3xl" aria-hidden="true" />
+              <div className="absolute left-[30%] bottom-[1%] w-[40%] h-[7%] rounded-[50%] bg-[#0b1736]/20 blur-md" aria-hidden="true" />
+              <img src={heartImg} alt="Anatomical human heart"
+                className="absolute left-[21%] top-[2%] w-[58%] drop-shadow-[0_20px_30px_rgba(11,23,54,0.3)]" />
             </div>
             <Link to={user ? "/" : "/login?mode=signup"}
               className="mt-4 flex items-center justify-between rounded-2xl bg-[#0b1736] text-white px-6 py-4 hover:bg-[#102a5c] transition">
