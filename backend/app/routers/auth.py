@@ -11,11 +11,16 @@ from app.core.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.models import Hospital, Plan, Subscription, User, UserRole
 from app.models.schemas import GoogleAuthRequest, Token, UserCreate
+from pydantic import BaseModel
+from app.services.demo import demo_user_for_role, is_demo_hospital, is_reserved_hospital_name
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 def _hospital_name_taken(db: Session, name: str) -> bool:
+    # "Demo Hospital" is reserved for the built-in demo, even when it isn't seeded.
+    if is_reserved_hospital_name(name):
+        return True
     return db.query(Hospital).filter(func.lower(Hospital.name) == name.strip().lower()).first() is not None
 
 
@@ -39,7 +44,8 @@ def _create_hospital(db: Session, hospital_name: str) -> Hospital:
 def _token_for(db: Session, user: User) -> Token:
     hospital = db.query(Hospital).filter(Hospital.id == user.hospital_id).first()
     return Token(access_token=create_access_token({"sub": str(user.id)}), role=user.role.value,
-                 name=user.name, hospital_name=hospital.name if hospital else None)
+                 name=user.name, hospital_name=hospital.name if hospital else None,
+                 is_demo=is_demo_hospital(db, user.hospital_id))
 
 
 @router.post("/register", response_model=Token)
@@ -127,6 +133,23 @@ def google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
     return _token_for(db, user)
 
 
+class DemoLoginRequest(BaseModel):
+    role: str = "admin"
+
+
+@router.post("/demo", response_model=Token)
+def demo_login(payload: DemoLoginRequest | None = None, db: Session = Depends(get_db)):
+    """One-click sign-in to the read-only demo hospital. No password involved:
+    the demo users' passwords are random and never shown anywhere."""
+    if not settings.SEED_DEMO:
+        raise HTTPException(404, "The demo isn't available on this server.")
+    role = (payload.role if payload else "admin") or "admin"
+    user = demo_user_for_role(db, role)
+    if not user:
+        raise HTTPException(404, f"No demo account for the role '{role}'.")
+    return _token_for(db, user)
+
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     from app.services.permissions import allowed_features_for
@@ -134,4 +157,5 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     hospital = db.query(Hospital).filter(Hospital.id == user.hospital_id).first()
     return {"id": user.id, "name": user.name, "email": user.email,
             "role": user.role.value, "hospital_name": hospital.name if hospital else None,
+            "is_demo": is_demo_hospital(db, user.hospital_id),
             "allowed_features": allowed_features_for(db, user)}

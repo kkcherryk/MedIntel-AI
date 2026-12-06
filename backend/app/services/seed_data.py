@@ -12,7 +12,7 @@ from app.models.models import (Admission, Alert, BloodInventory,
                                 ComplianceChecklistItem, DailyConsumption,
                                 Hospital, LicenseRecord, MedicineInventory,
                                 Patient, RevenueTransaction, User, UserRole)
-from app.core.security import hash_password
+from app.services.demo import random_password_hash
 
 random.seed(42)
 
@@ -107,14 +107,15 @@ def seed(db: Session, days: int = 545, hospital_name: str = "Demo Hospital"):
     # --- demo users (one per role, only created once for the demo hospital) ---
     if hospital_name == "Demo Hospital" and not db.query(User).filter(User.email == "admin@medintel.ai").first():
         demo_users = [
+            # Random passwords: demo users are reached via the one-click demo sign-in only.
             User(name="Hospital Admin", email="admin@medintel.ai",
-                 hashed_password=hash_password("admin123"), role=UserRole.admin, hospital_id=hid),
+                 hashed_password=random_password_hash(), role=UserRole.admin, hospital_id=hid),
             User(name="Priya Pharmacy", email="pharmacy@medintel.ai",
-                 hashed_password=hash_password("pharmacy123"), role=UserRole.pharmacy_manager, hospital_id=hid),
+                 hashed_password=random_password_hash(), role=UserRole.pharmacy_manager, hospital_id=hid),
             User(name="Rahul Blood Bank", email="bloodbank@medintel.ai",
-                 hashed_password=hash_password("blood123"), role=UserRole.blood_bank_manager, hospital_id=hid),
+                 hashed_password=random_password_hash(), role=UserRole.blood_bank_manager, hospital_id=hid),
             User(name="Anita CFO", email="cfo@medintel.ai",
-                 hashed_password=hash_password("cfo123"), role=UserRole.cfo, hospital_id=hid),
+                 hashed_password=random_password_hash(), role=UserRole.cfo, hospital_id=hid),
         ]
         db.add_all(demo_users)
         db.commit()

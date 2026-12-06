@@ -84,3 +84,25 @@ def update_user(user_id: int, payload: StaffUpdate, db: Session = Depends(get_db
     db.commit()
     db.refresh(target)
     return _staff_out(target)
+
+
+@router.get("/onboarding")
+def onboarding_status(db: Session = Depends(get_db), user=Depends(get_current_user)):
+    """What a new hospital has set up so far, for the "Get started" checklist."""
+    from app.models.models import Admission, BloodInventory, MedicineInventory, Patient, RevenueTransaction
+
+    hid = user.hospital_id
+
+    def count(model):
+        return db.query(model).filter(model.hospital_id == hid).count()
+
+    datasets = {
+        "patients": count(Patient),
+        "admissions": count(Admission),
+        "medicine_inventory": count(MedicineInventory),
+        "blood_inventory": count(BloodInventory),
+        "revenue_transactions": count(RevenueTransaction),
+    }
+    team = db.query(User).filter(User.hospital_id == hid).count()
+    return {"datasets": datasets, "team_size": team,
+            "has_any_data": any(datasets.values())}

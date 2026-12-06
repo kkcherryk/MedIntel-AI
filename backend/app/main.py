@@ -10,6 +10,7 @@ from app.routers import (alerts, auth, beds, blood, compliance, copilot,
 from app.services.demo_refresh import refresh_demo_dates
 from app.services.plan_seed import seed_plans
 from app.services.seed_data import seed
+from app.services.demo import get_demo_hospital, lock_demo_passwords
 
 Base.metadata.create_all(bind=engine)
 
@@ -50,12 +51,16 @@ def auto_seed_if_empty():
     try:
         seed_plans(db)  # always keep the 3 plans up to date, even on restarts
 
-        if db.query(Hospital).count() == 0:
+        # The demo hospital is only created when SEED_DEMO=true.
+        if settings.SEED_DEMO and get_demo_hospital(db) is None:
             seed(db, hospital_name="Demo Hospital")
         else:
             # Seeded data ends on the day it was generated - roll it forward
             # so "last 30 days" dashboards and forecasts stay meaningful.
+            # (Only ever touches the demo hospital; a no-op if there is none.)
             refresh_demo_dates(db)
+        # Demo users never keep a known password; visitors use the demo button.
+        lock_demo_passwords(db)
 
         # Backfill: any hospital that already existed before subscriptions
         # were added (e.g. your live Render DB) won't have a Subscription

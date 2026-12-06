@@ -88,7 +88,7 @@ function initials(name = "") {
 }
 
 export default function AppShell() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isDemo, logout } = useAuth();
   const { plan, canAccess, canSee, error: permError } = usePlan();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -242,6 +242,15 @@ export default function AppShell() {
 
         <main className="flex-1">
           <div key={pathname} className="max-w-7xl mx-auto px-5 lg:px-8 py-7 animate-fade-up">
+            {isDemo && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50 ring-1 ring-brand-200 px-4 py-3 text-sm text-brand-900">
+                <span><span className="font-semibold">You're exploring the demo hospital.</span> It's sample data and read-only, so changes won't be saved.</span>
+                <button type="button" onClick={() => { logout(); navigate("/login?mode=signup"); }}
+                  className="rounded-full bg-brand-600 text-white text-xs font-semibold px-4 py-1.5 hover:bg-brand-700">
+                  Create your own workspace
+                </button>
+              </div>
+            )}
             {permError && (
               <div className="mb-6 text-sm text-rose-700 bg-rose-50 ring-1 ring-rose-200 rounded-xl px-4 py-3">{permError}</div>
             )}

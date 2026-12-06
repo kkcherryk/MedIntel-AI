@@ -72,19 +72,27 @@ cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`. Login with any demo account shown on the
-login screen (e.g. `admin@medintel.ai` / `admin123`).
+Open `http://localhost:5173`. To look around with sample data, set
+`SEED_DEMO=true` in `backend/.env` and click a role under "Try the demo
+hospital" on the sign-in page.
 
 ---
 
-## Demo accounts (created by `seed.py`)
+## The demo hospital
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@medintel.ai | admin123 |
-| Pharmacy Manager | pharmacy@medintel.ai | pharmacy123 |
-| Blood Bank Manager | bloodbank@medintel.ai | blood123 |
-| CFO | cfo@medintel.ai | cfo123 |
+`SEED_DEMO=true` (in `backend/.env`, or as an environment variable on the server)
+creates a "Demo Hospital" with 18 months of sample data. It is **off by default**,
+so a production server never fills up with fake data.
+
+- **One click, no passwords.** Visitors open it from "Try the demo" on the landing
+  page or sign-in page (`POST /api/auth/demo` with a role: `admin`,
+  `pharmacy_manager`, `blood_bank_manager` or `cfo`). The demo users get new random
+  passwords on every start, so nobody can sign in to them with a password.
+- **Read-only.** Demo visitors can open every page and ask the Copilot, but any
+  change (settings, team, plan, imports, alerts) is refused.
+- **Reserved name.** Nobody can sign up a hospital called "Demo Hospital".
+
+New hospitals that sign up always start empty and see a "Get started" checklist.
 
 ---
 

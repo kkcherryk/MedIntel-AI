@@ -16,11 +16,8 @@ if __name__ == "__main__":
         stats = seed(db, hospital_name=hospital_name)
         print("Seed complete:", stats)
         if hospital_name == "Demo Hospital":
-            print("\nDemo logins:")
-            print("  admin@medintel.ai       / admin123      (role: admin)")
-            print("  pharmacy@medintel.ai    / pharmacy123    (role: pharmacy_manager)")
-            print("  bloodbank@medintel.ai   / blood123       (role: blood_bank_manager)")
-            print("  cfo@medintel.ai         / cfo123         (role: cfo)")
+            print("\nOpen it with 'Try the demo' on the sign-in page (needs SEED_DEMO=true).")
+            print("Demo users have random passwords; the demo is read-only.")
         else:
             print(f"\nSeeded '{hospital_name}' with demo data. Public sign-up can't join an existing "
                   f"hospital, so create its first admin directly, e.g. in a Python shell:\n"

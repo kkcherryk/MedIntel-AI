@@ -53,7 +53,14 @@ export async function googleLogin(credential, hospitalName = null) {
   return res.data;
 }
 
+// One-click sign-in to the read-only demo hospital (no password).
+export async function demoLogin(role = "admin") {
+  const res = await axios.post(`${API_BASE}/api/auth/demo`, { role });
+  return res.data;
+}
+
 export const getMe = () => api.get("/api/auth/me").then((r) => r.data);
+export const getOnboarding = () => api.get("/api/hospital/onboarding").then((r) => r.data);
 
 export const getPatientKPIs = () => api.get("/api/patients/kpis").then((r) => r.data);
 export const getDemographics = () => api.get("/api/patients/demographics").then((r) => r.data);

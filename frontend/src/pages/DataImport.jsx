@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { downloadTemplate, previewCSV, importCSV } from "../api/client";
 import PhotoBanner from "../components/PhotoBanner";
 import recordsPhoto from "../assets/banners/records.webp";
@@ -12,7 +13,9 @@ const DATASETS = [
 ];
 
 export default function DataImport() {
-  const [selectedType, setSelectedType] = useState("patients");
+  const [params] = useSearchParams();
+  const initialType = DATASETS.some((d) => d.key === params.get("type")) ? params.get("type") : "patients";
+  const [selectedType, setSelectedType] = useState(initialType);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [mode, setMode] = useState("replace");

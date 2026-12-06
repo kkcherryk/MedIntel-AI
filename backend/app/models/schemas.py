@@ -12,6 +12,7 @@ class Token(BaseModel):
     role: str
     name: str
     hospital_name: Optional[str] = None
+    is_demo: bool = False
 
 
 class UserCreate(BaseModel):

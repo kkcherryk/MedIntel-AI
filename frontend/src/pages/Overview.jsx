@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { PRIMARY, GRID, WARN, DANGER, CATEGORICAL } from "../theme";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
-import { getPatientKPIs, getBedStatus, getBloodStock, getRevenueSummary, getAlerts } from "../api/client";
+import { getPatientKPIs, getBedStatus, getBloodStock, getRevenueSummary, getAlerts, getOnboarding } from "../api/client";
+import GetStarted from "../components/GetStarted";
+import { useAuth } from "../context/AuthContext";
 import KPICard from "../components/KPICard";
 import { Loading } from "../components/Common";
 import PhotoBanner from "../components/PhotoBanner";
@@ -38,6 +40,12 @@ export default function Overview() {
   const { loaded, canAccess, canSee } = usePlan();
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState("");
+  const [onboarding, setOnboarding] = useState(null);
+  const { isAdmin } = useAuth();
+
+  useEffect(() => {
+    getOnboarding().then(setOnboarding).catch(() => setOnboarding(null));
+  }, []);
 
   useEffect(() => {
     if (!loaded) return;
@@ -67,14 +75,35 @@ export default function Overview() {
   const criticalAlerts = (alerts || []).filter((a) => a.severity === "critical").slice(0, 5);
   const bloodChartData = (blood || []).map((b) => ({ name: b.blood_group, units: b.available_units }));
   const nothingVisible = Object.keys(data).length === 0;
+  const banner = (
+    <PhotoBanner
+      image={overviewPhoto} eyebrow="Insights" icon="grid" position="center 45%"
+      title="Hospital Overview"
+      subtitle="Real-time snapshot across patients, beds, inventory, and revenue"
+    />
+  );
+
+  // A brand-new hospital: show the setup checklist instead of empty charts.
+  if (onboarding && !onboarding.has_any_data) {
+    return (
+      <div>
+        {banner}
+        {isAdmin ? (
+          <GetStarted status={onboarding} canUpload={canAccess("upload")} />
+        ) : (
+          <div className="card text-center py-14">
+            <div className="font-semibold text-slate-800">No data yet</div>
+            <p className="text-sm text-slate-500 mt-1">Your hospital admin hasn't imported any data. Dashboards fill in as soon as they do.</p>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>
-      <PhotoBanner
-        image={overviewPhoto} eyebrow="Insights" icon="grid" position="center 45%"
-        title="Hospital Overview"
-        subtitle="Real-time snapshot across patients, beds, inventory, and revenue"
-      />
+      {banner}
+      {isAdmin && onboarding && <GetStarted status={onboarding} canUpload={canAccess("upload")} compact />}
 
       {nothingVisible && (
         <div className="card text-center py-12 text-slate-500 text-sm">

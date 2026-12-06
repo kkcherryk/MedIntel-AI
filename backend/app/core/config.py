@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     APP_NAME: str = "MedIntel AI"
     ENV: str = "development"
 
+    # Built-in "Demo Hospital" with 18 months of sample data. Off by default so a
+    # production server never fills up with fake data; turn it on for local
+    # development and for a public demo server (SEED_DEMO=true).
+    SEED_DEMO: bool = False
+
     # Database: swap to postgresql+psycopg://user:pass@host/db for production
     DATABASE_URL: str = "sqlite:///./medintel.db"
 

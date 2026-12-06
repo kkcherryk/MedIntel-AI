@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getPlans } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { Icon } from "../components/AppShell";
@@ -133,7 +133,18 @@ function PricingPreview({ user }) {
 }
 
 export default function Landing() {
-  const { user } = useAuth();
+  const { user, loginDemo } = useAuth();
+  const navigate = useNavigate();
+
+  // One click into the read-only demo hospital; falls back to the sign-in page.
+  async function openDemo() {
+    try {
+      await loginDemo("admin");
+      navigate("/");
+    } catch {
+      navigate("/login");
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#e8f0fd_0%,#eef2fb_45%,#f6f8fc_100%)] text-slate-800 overflow-x-hidden">
@@ -424,9 +435,9 @@ export default function Landing() {
                 {user ? "Open dashboard" : "Create free workspace"}
               </Link>
               {!user && (
-                <Link to="/login" className="rounded-full bg-white/10 text-white ring-1 ring-white/20 text-sm font-semibold px-6 py-3 hover:bg-white/15">
+                <button type="button" onClick={openDemo} className="rounded-full bg-white/10 text-white ring-1 ring-white/20 text-sm font-semibold px-6 py-3 hover:bg-white/15">
                   Try the demo
-                </Link>
+                </button>
               )}
             </div>
           </div>

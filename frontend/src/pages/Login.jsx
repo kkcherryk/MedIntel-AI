@@ -4,11 +4,12 @@ import DnaHelix from "../components/DnaHelix";
 import { useAuth } from "../context/AuthContext";
 import GoogleSignInButton from "../components/GoogleSignInButton";
 
-const DEMO_ACCOUNTS = [
-  { label: "Admin", email: "admin@medintel.ai", password: "admin123" },
-  { label: "Pharmacy Manager", email: "pharmacy@medintel.ai", password: "pharmacy123" },
-  { label: "Blood Bank Manager", email: "bloodbank@medintel.ai", password: "blood123" },
-  { label: "CFO", email: "cfo@medintel.ai", password: "cfo123" },
+// Demo roles open the read-only demo hospital with one click (no password).
+const DEMO_ROLES = [
+  { role: "admin", label: "Admin", desc: "Every module" },
+  { role: "pharmacy_manager", label: "Pharmacy Manager", desc: "Medicines + scanner" },
+  { role: "blood_bank_manager", label: "Blood Bank Manager", desc: "Blood stock + forecasts" },
+  { role: "cfo", label: "CFO", desc: "Revenue + executive" },
 ];
 
 // FastAPI validation errors come back as a list of {msg, loc}; flatten them.
@@ -26,14 +27,27 @@ export default function Login() {
   const startSignup = params.get("mode") === "signup";
   const [mode, setMode] = useState(startSignup ? "signup" : "login"); // "login" | "signup"
 
-  const [email, setEmail] = useState(startSignup ? "" : "admin@medintel.ai");
-  const [password, setPassword] = useState(startSignup ? "" : "admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [hospitalName, setHospitalName] = useState("");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login, register, loginWithGoogle } = useAuth();
+  const { login, register, loginWithGoogle, loginDemo } = useAuth();
+
+  async function handleDemo(role) {
+    setError("");
+    setLoading(true);
+    try {
+      await loginDemo(role);
+      navigate("/");
+    } catch (err) {
+      setError(formatError(err.response?.data?.detail) || "The demo isn't available right now.");
+    } finally {
+      setLoading(false);
+    }
+  }
   const navigate = useNavigate();
 
   async function handleGoogleCredential(credential) {
@@ -81,11 +95,7 @@ export default function Login() {
   function switchMode(next) {
     setMode(next);
     setError("");
-    if (next === "signup") {
-      setEmail(""); setPassword("");
-    } else {
-      setEmail("admin@medintel.ai"); setPassword("admin123");
-    }
+    setEmail(""); setPassword("");
   }
 
   const inputCls = "mt-1.5 w-full border border-slate-200 px-3.5 py-2.5 text-sm";
@@ -215,20 +225,17 @@ export default function Login() {
 
             {mode === "login" && (
               <div className="pt-4 mt-2 border-t border-slate-100">
-                <p className="text-xs font-semibold text-slate-500 mb-2.5">Try a demo account</p>
+                <p className="text-xs font-semibold text-slate-500">Just looking? Try the demo hospital</p>
+                <p className="text-[11px] text-slate-400 mt-0.5 mb-2.5">One click, no password. Read-only sample data.</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {DEMO_ACCOUNTS.map((acc) => (
+                  {DEMO_ROLES.map((d) => (
                     <button
-                      key={acc.email} type="button"
-                      onClick={() => { setEmail(acc.email); setPassword(acc.password); }}
-                      className={`text-left text-xs px-3 py-2 rounded-xl ring-1 transition ${
-                        email === acc.email
-                          ? "ring-brand-400 bg-brand-50 text-brand-800"
-                          : "ring-slate-200 text-slate-600 hover:ring-slate-300 hover:bg-slate-50"
-                      }`}
+                      key={d.role} type="button" disabled={loading}
+                      onClick={() => handleDemo(d.role)}
+                      className="text-left text-xs px-3 py-2 rounded-xl ring-1 ring-slate-200 text-slate-600 hover:ring-brand-300 hover:bg-brand-50 transition disabled:opacity-60"
                     >
-                      <span className="font-semibold block">{acc.label}</span>
-                      <span className="text-slate-400 truncate block">{acc.email}</span>
+                      <span className="font-semibold block">{d.label}</span>
+                      <span className="text-slate-400 truncate block">{d.desc}</span>
                     </button>
                   ))}
                 </div>

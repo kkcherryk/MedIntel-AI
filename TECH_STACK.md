@@ -354,11 +354,14 @@ npm run dev
 
 ---
 
-## 10. Pre-Configured Demo Accounts
+## 10. Demo Hospital (one-click, read-only)
 
-| Role | Email | Password | Unlocked Capabilities |
-| :--- | :--- | :--- | :--- |
-| **Hospital Administrator** | `admin@medintel.ai` | `admin123` | Full access to all dashboards, configuration, billing, and imports |
-| **Pharmacy Manager** | `pharmacy@medintel.ai` | `pharmacy123` | Medicine inventory, barcode scanner, ARIMA forecasts, ABC analysis |
-| **Blood Bank Manager** | `bloodbank@medintel.ai` | `blood123` | Blood bank stock, Prophet demand predictions, accuracy analyzer |
-| **Chief Financial Officer (CFO)** | `cfo@medintel.ai` | `cfo123` | Revenue analytics, department trends, bed loss calculations, pricing |
+Enabled with `SEED_DEMO=true`; off by default. Demo users have random passwords and are
+opened with one click from "Try the demo" (`POST /api/auth/demo`). The demo is read-only.
+
+| Demo role | Unlocked Capabilities |
+| :--- | :--- |
+| **Hospital Administrator** (`admin`) | Every dashboard, configuration views, billing and imports (read-only) |
+| **Pharmacy Manager** (`pharmacy_manager`) | Medicine inventory, barcode scanner, ARIMA forecasts, ABC analysis |
+| **Blood Bank Manager** (`blood_bank_manager`) | Blood bank stock, Prophet demand predictions, accuracy analyzer |
+| **Chief Financial Officer** (`cfo`) | Revenue analytics, department trends, bed loss calculations, pricing |
