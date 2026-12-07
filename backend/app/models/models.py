@@ -261,3 +261,14 @@ class LicenseRecord(Base):
     issue_date = Column(Date)
     expiry_date = Column(Date, index=True)
     status = Column(String(20), default="active")   # active / expired / renewal_pending
+
+
+class OnboardingStep(Base):
+    """A "Get started" step an admin ticked by hand (e.g. "we don't run a
+    blood bank"), so it counts as done even without uploaded data."""
+    __tablename__ = "onboarding_steps"
+    id = Column(Integer, primary_key=True)
+    hospital_id = Column(Integer, ForeignKey("hospitals.id"), nullable=False, index=True)
+    step = Column(String(40), nullable=False)
+    marked_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)

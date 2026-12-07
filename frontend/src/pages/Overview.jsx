@@ -3,7 +3,7 @@ import { PRIMARY, GRID, WARN, DANGER, CATEGORICAL } from "../theme";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { getPatientKPIs, getBedStatus, getBloodStock, getRevenueSummary, getAlerts, getOnboarding } from "../api/client";
-import GetStarted from "../components/GetStarted";
+import GetStarted, { isSetupComplete } from "../components/GetStarted";
 import { useAuth } from "../context/AuthContext";
 import KPICard from "../components/KPICard";
 import { Loading } from "../components/Common";
@@ -84,12 +84,12 @@ export default function Overview() {
   );
 
   // A brand-new hospital: show the setup checklist instead of empty charts.
-  if (onboarding && !onboarding.has_any_data) {
+  if (onboarding && !onboarding.has_any_data && !isSetupComplete(onboarding)) {
     return (
       <div>
         {banner}
         {isAdmin ? (
-          <GetStarted status={onboarding} canUpload={canAccess("upload")} />
+          <GetStarted status={onboarding} canUpload={canAccess("upload")} onSaved={setOnboarding} />
         ) : (
           <div className="card text-center py-14">
             <div className="font-semibold text-slate-800">No data yet</div>
@@ -103,7 +103,7 @@ export default function Overview() {
   return (
     <div>
       {banner}
-      {isAdmin && onboarding && <GetStarted status={onboarding} canUpload={canAccess("upload")} compact />}
+      {isAdmin && onboarding && <GetStarted status={onboarding} canUpload={canAccess("upload")} compact onSaved={setOnboarding} />}
 
       {nothingVisible && (
         <div className="card text-center py-12 text-slate-500 text-sm">

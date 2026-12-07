@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./AppShell";
+import { saveOnboardingMarks } from "../api/client";
 
 // "Get started" checklist for a hospital that has just signed up.
+// A step is done when its data exists, or when an admin ticks it by hand
+// (e.g. "we don't run a blood bank") and saves.
 const STEPS = [
   { key: "patients", label: "Upload your patients", hint: "Name, age, gender, blood group", icon: "users" },
   { key: "admissions", label: "Upload admissions", hint: "Fills in bed occupancy and department load", icon: "bed" },
@@ -10,24 +14,81 @@ const STEPS = [
   { key: "revenue_transactions", label: "Upload revenue", hint: "Unlocks revenue trends and the health score", icon: "trending-up" },
 ];
 
-function Check({ done }) {
-  return done ? (
-    <span className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
-    </span>
-  ) : (
-    <span className="w-6 h-6 rounded-full ring-2 ring-slate-200 shrink-0" />
+const TickIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+);
+
+function Check({ state, onToggle, label }) {
+  // state: "auto" (data exists), "on" (ticked), "off"
+  if (state === "auto") {
+    return (
+      <span title="Done: data uploaded" className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+        <TickIcon />
+      </span>
+    );
+  }
+  const on = state === "on";
+  return (
+    <button
+      type="button" onClick={onToggle} role="checkbox" aria-checked={on}
+      aria-label={`${on ? "Untick" : "Tick"} "${label}"`}
+      className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${
+        on ? "bg-brand-600 text-white" : "ring-2 ring-slate-300 hover:ring-brand-500 hover:bg-brand-50"
+      }`}
+    >
+      {on && <TickIcon />}
+    </button>
   );
 }
 
-export default function GetStarted({ status, canUpload, compact = false }) {
-  const items = [
-    ...STEPS.map((s) => ({ ...s, done: (status.datasets[s.key] || 0) > 0, to: `/import?type=${s.key}` })),
-    { key: "team", label: "Invite your team", hint: "Give each person the right role", icon: "user-plus", done: status.team_size > 1, to: "/team" },
-  ];
-  const doneCount = items.filter((i) => i.done).length;
+function stepItems(status) {
+  const marked = new Set(status.marked_done || []);
+  return [
+    ...STEPS.map((s) => ({ ...s, auto: (status.datasets[s.key] || 0) > 0, to: `/import?type=${s.key}` })),
+    { key: "team", label: "Invite your team", hint: "Give each person the right role", icon: "user-plus", auto: status.team_size > 1, to: "/team" },
+  ].map((i) => ({ ...i, saved: i.auto || marked.has(i.key) }));
+}
+
+// True once every step is either backed by data or ticked by an admin.
+export function isSetupComplete(status) {
+  return stepItems(status).every((i) => i.saved);
+}
+
+export default function GetStarted({ status, canUpload, compact = false, onSaved }) {
+  const items = stepItems(status);
+  const savedMarks = (status.marked_done || []).slice().sort();
+  const [ticked, setTicked] = useState(() => new Set(savedMarks));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const doneCount = items.filter((i) => i.saved).length;
   if (doneCount === items.length) return null;
-  const shown = compact ? items.filter((i) => !i.done) : items;
+
+  const draft = [...ticked].sort();
+  const dirty = draft.join() !== savedMarks.join();
+  const shown = compact ? items.filter((i) => !i.saved) : items;
+
+  const toggle = (key) => {
+    setError("");
+    setTicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      const res = await saveOnboardingMarks(draft);
+      onSaved?.({ ...status, marked_done: res.marked_done });
+    } catch (e) {
+      setError(e?.response?.data?.detail || "Couldn't save. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="card mb-6">
@@ -37,12 +98,10 @@ export default function GetStarted({ status, canUpload, compact = false }) {
           <h2 className="mt-1.5 text-xl font-semibold text-slate-900">
             {compact ? "Finish setting up your hospital" : "Welcome! Let's bring your hospital's data in."}
           </h2>
-          {!compact && (
-            <p className="text-sm text-slate-500 mt-1 max-w-xl">
-              Upload CSV exports from your current systems. Each file lights up more of the dashboard. Every upload
-              page has a template you can download.
-            </p>
-          )}
+          <p className="text-sm text-slate-500 mt-1 max-w-xl">
+            {!compact && "Upload CSV exports from your current systems. Each file lights up more of the dashboard. "}
+            Steps tick themselves when data arrives. If one doesn't apply to you, tick it and save.
+          </p>
         </div>
         <div className="text-right">
           <div className="text-sm font-semibold text-slate-900">{doneCount} of {items.length} done</div>
@@ -61,24 +120,47 @@ export default function GetStarted({ status, canUpload, compact = false }) {
       <div className={`mt-5 grid gap-3 ${compact ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"}`}>
         {shown.map((item) => {
           const locked = item.key !== "team" && !canUpload;
-          const body = (
+          const state = item.auto ? "auto" : ticked.has(item.key) ? "on" : "off";
+          const done = state !== "off";
+          const text = (
             <>
-              <Check done={item.done} />
               <span className="w-9 h-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><Icon name={item.icon} size={17} /></span>
               <span className="min-w-0">
-                <span className={`block text-sm font-semibold ${item.done ? "text-slate-400 line-through" : "text-slate-900"}`}>{item.label}</span>
+                <span className={`block text-sm font-semibold ${done ? "text-slate-400 line-through" : "text-slate-900"}`}>{item.label}</span>
                 <span className="block text-xs text-slate-500 truncate">{item.hint}</span>
               </span>
             </>
           );
-          const cls = "flex items-center gap-3 rounded-xl ring-1 ring-slate-100 px-4 py-3";
-          return item.done || locked ? (
-            <div key={item.key} className={`${cls} ${locked ? "opacity-60" : ""}`}>{body}</div>
-          ) : (
-            <Link key={item.key} to={item.to} className={`${cls} hover:ring-brand-300 hover:bg-brand-50/40 transition`}>{body}</Link>
+          return (
+            <div key={item.key} className={`flex items-center gap-3 rounded-xl ring-1 px-4 py-3 transition ${state === "on" ? "ring-brand-200 bg-brand-50/40" : "ring-slate-100"}`}>
+              <Check state={state} label={item.label} onToggle={() => toggle(item.key)} />
+              {item.auto || locked ? (
+                <div className={`flex items-center gap-3 min-w-0 ${locked && !done ? "opacity-60" : ""}`}>{text}</div>
+              ) : (
+                <Link to={item.to} className="flex items-center gap-3 min-w-0 flex-1 rounded-lg hover:opacity-80 transition">{text}</Link>
+              )}
+            </div>
           );
         })}
       </div>
+
+      {(dirty || error) && (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+          {error && <span className="text-sm text-red-600 mr-auto">{error}</span>}
+          {dirty && (
+            <>
+              <button type="button" onClick={() => { setTicked(new Set(savedMarks)); setError(""); }}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+                Cancel
+              </button>
+              <button type="button" onClick={save} disabled={saving}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 disabled:opacity-60">
+                {saving ? "Saving…" : "Save progress"}
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

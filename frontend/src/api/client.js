@@ -61,6 +61,7 @@ export async function demoLogin(role = "admin") {
 
 export const getMe = () => api.get("/api/auth/me").then((r) => r.data);
 export const getOnboarding = () => api.get("/api/hospital/onboarding").then((r) => r.data);
+export const saveOnboardingMarks = (steps) => api.put("/api/hospital/onboarding", { steps }).then((r) => r.data);
 
 export const getPatientKPIs = () => api.get("/api/patients/kpis").then((r) => r.data);
 export const getDemographics = () => api.get("/api/patients/demographics").then((r) => r.data);

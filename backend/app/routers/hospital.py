@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.security import hash_password
-from app.models.models import Hospital, User, UserRole
+from app.models.models import Hospital, OnboardingStep, User, UserRole
 from app.models.schemas import StaffCreate, StaffUpdate
 from app.services.permissions import require_admin
 
@@ -104,5 +104,28 @@ def onboarding_status(db: Session = Depends(get_db), user=Depends(get_current_us
         "revenue_transactions": count(RevenueTransaction),
     }
     team = db.query(User).filter(User.hospital_id == hid).count()
+    marked = [r.step for r in db.query(OnboardingStep).filter(OnboardingStep.hospital_id == hid)]
     return {"datasets": datasets, "team_size": team,
-            "has_any_data": any(datasets.values())}
+            "has_any_data": any(datasets.values()), "marked_done": marked}
+
+
+ONBOARDING_STEPS = {"patients", "admissions", "medicine_inventory", "blood_inventory",
+                    "revenue_transactions", "team"}
+
+
+class OnboardingMarks(BaseModel):
+    steps: list[str]
+
+
+@router.put("/onboarding")
+def save_onboarding_marks(payload: OnboardingMarks, db: Session = Depends(get_db), user=Depends(require_admin)):
+    """Replace the set of steps the admin ticked by hand."""
+    unknown = set(payload.steps) - ONBOARDING_STEPS
+    if unknown:
+        raise HTTPException(422, f"Unknown step(s): {', '.join(sorted(unknown))}")
+    hid = user.hospital_id
+    db.query(OnboardingStep).filter(OnboardingStep.hospital_id == hid).delete()
+    for step in sorted(set(payload.steps)):
+        db.add(OnboardingStep(hospital_id=hid, step=step, marked_by=user.id))
+    db.commit()
+    return {"marked_done": sorted(set(payload.steps))}
