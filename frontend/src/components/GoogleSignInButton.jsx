@@ -54,6 +54,8 @@ export default function GoogleSignInButton({ onCredential, onError }) {
   }, [onCredential, onError]);
 
   if (!CLIENT_ID) {
+    // Only developers see the hint; on a live site the button is simply absent.
+    if (!import.meta.env.DEV) return null;
     return (
       <div className="text-xs text-slate-400 text-center border border-dashed border-slate-200 rounded-lg py-2.5">
         Google Sign-In not configured (missing VITE_GOOGLE_CLIENT_ID)
