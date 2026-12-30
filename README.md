@@ -1,28 +1,41 @@
-# MedIntel AI — Healthcare Business Intelligence Platform
+<h1 align="center">MedIntel AI</h1>
 
-A working prototype of the MedIntel AI platform from the MSME Hackathon 6.0
-blueprint: real dashboards, real AI forecasting (not mocked), a working AI
-copilot, and an alerting pipeline — built as the actual skeleton of a real
-MVP, not throwaway demo code.
+<p align="center"><b>Hospital business intelligence: beds, blood, medicine, revenue and compliance in one place, with forecasts that say what happens next week.</b></p>
 
-**Status:** every module below has been built and smoke-tested end-to-end
-against a live backend with 18 months of seeded, realistic hospital data.
+<p align="center">
+![React](https://img.shields.io/badge/React-0D1117?style=flat-square&logo=react&logoColor=22D3EE) ![Tailwind](https://img.shields.io/badge/Tailwind-0D1117?style=flat-square&logo=tailwindcss&logoColor=22D3EE) ![FastAPI](https://img.shields.io/badge/FastAPI-0D1117?style=flat-square&logo=fastapi&logoColor=22D3EE) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-0D1117?style=flat-square&logo=sqlalchemy&logoColor=22D3EE) ![Prophet](https://img.shields.io/badge/Prophet-0D1117?style=flat-square&logo=meta&logoColor=22D3EE) ![scikit-learn](https://img.shields.io/badge/scikit--learn-0D1117?style=flat-square&logo=scikitlearn&logoColor=22D3EE) ![Groq](https://img.shields.io/badge/Groq-0D1117?style=flat-square)
+</p>
+
+<p align="center">
+<a href="https://medintel-ai-app.web.app/welcome">Live app</a> · <a href="TECH_STACK.md">Tech stack notes</a>
+</p>
+
+Built for MSME Hackathon 6.0. Hospitals already record admissions, blood units, medicine stock and payments, but the data usually sits in separate spreadsheets and only explains the past. MedIntel AI brings it into one dashboard and adds demand forecasts, anomaly alerts and a copilot that answers questions from the hospital's own data.
+
+## Highlights
+
+- **Forecasting:** Prophet for blood demand by group (with 80% intervals and a backtest endpoint) and ARIMA for each medicine
+- **Anomaly detection:** Isolation Forest flags unusual consumption and revenue days
+- **Hospital Health Score:** a 0–100 composite of financial, operational, inventory, compliance and patient-care sub-scores, with recommendations
+- **AI copilot:** Groq function-calling over the hospital's data when a key is set, with a rule-based intent matcher as the fast path and fallback, limited to what the user's role may see
+- **Multi-hospital and role-based:** every record is scoped to its hospital; five staff roles (admin, CFO, pharmacy, blood bank, doctor) with feature-level permissions; JWT auth and bcrypt passwords
+- **Product features:** CSV import with validation and templates, NABH/NABL compliance checklists and licence tracking, WhatsApp/SMS/email alerts, plans with Razorpay checkout, Google sign-in and a read-only demo hospital
 
 ---
 
 ## What's real vs. what's a documented stand-in
 
-Being upfront about this matters for judge Q&A and for you as you extend it:
+What is fully working, and what uses stand-ins:
 
 | Component | Status |
 |---|---|
 | Dashboards (patient, bed, blood, medicine, revenue) | **Real** — live SQL aggregations over seeded data |
-| Blood demand forecasting (Prophet) | **Real** — trained on 545 days of synthetic history, 80% CI, backtested accuracy (~81% in testing, not the unvalidated 85% from the original pitch doc) |
+| Blood demand forecasting (Prophet) | **Real** — trained on 545 days of synthetic history, 80% CI, backtested accuracy of ~81% on the seeded data |
 | Medicine demand forecasting (ARIMA) | **Real** — trained per-medicine on the same history |
 | Anomaly detection (Isolation Forest) | **Real** — flags actual outlier days in consumption |
-| AI Copilot | **Real but rule-based** — intent-matching NL→SQL, zero external API cost. See "Copilot upgrade path" below for the LLM-backed version |
+| AI Copilot | **Real** — Groq function-calling when `GROQ_API_KEY` is set; otherwise (or if the LLM call fails) a rule-based intent matcher answers, at zero API cost |
 | Alerts (WhatsApp/email) | **Real logic, log-mode by default** — thresholds fire real alerts; sending via Twilio/SMTP requires you to add credentials (see Configuration) |
-| Data | **Synthetic** — 1,200 patients, ~4,200 admissions, 18 months of blood/medicine consumption with realistic seasonality (festival spikes, monsoon/winter medicine demand). This is not real hospital data; replace with a pilot hospital's CSV export or HMS API feed when you get there (Phase 2) |
+| Data | **Synthetic** — 1,200 patients, ~4,200 admissions, 18 months of blood/medicine consumption with realistic seasonality (festival spikes, monsoon/winter medicine demand). This is not real hospital data. Real data can be loaded through the validated CSV import |
 
 ---
 
@@ -33,9 +46,10 @@ frontend/  React + Vite + Tailwind + Recharts
               │  REST (JWT auth)
               ▼
 backend/   FastAPI
-   ├── routers/       auth, patients, beds, blood, medicine, revenue, copilot, alerts
+   ├── routers/       auth, hospital, patients, beds, blood, medicine, revenue, compliance,
+   │                    executive, copilot, alerts, upload, recommendations, subscription, payment
    ├── ai/             blood_forecast.py (Prophet), medicine_forecast.py (ARIMA),
-   │                    anomaly_detection.py (Isolation Forest), copilot.py
+   │                    anomaly_detection.py (Isolation Forest), copilot.py + copilot_llm.py (Groq)
    ├── services/       seed_data.py, alerts.py (Twilio/SMTP), alert_scan.py
    ├── models/          SQLAlchemy ORM + Pydantic schemas
    └── core/            config, database, security (JWT/bcrypt), deps (RBAC)
@@ -108,6 +122,14 @@ DATABASE_URL=postgresql+psycopg://user:password@host:5432/medintel
 # JWT — generate with: openssl rand -hex 32
 JWT_SECRET=your_random_secret_here
 
+# AI copilot (Groq) — leave blank for the rule-based copilot
+GROQ_API_KEY=
+
+# Payments (Razorpay) and Google sign-in — optional
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+GOOGLE_CLIENT_ID=
+
 # WhatsApp alerts (Twilio) — leave blank to keep log-mode
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
@@ -126,26 +148,17 @@ checks `settings.alerts_live` / `settings.email_live` automatically.
 
 ---
 
-## Copilot upgrade path (Phase 2)
+## How the copilot answers
 
-The current copilot (`app/ai/copilot.py`) is a self-contained intent-matcher
-— it handles the exact example queries from the blueprint with zero external
-API dependency and zero marginal cost. For open-ended questions outside that
-pattern set, the documented next step is:
-
-1. Keep the intent-matcher as a fast-path / cost-control layer for common queries.
-2. For unmatched questions, call the Claude API (`claude-sonnet-5`) with the
-   relevant SQL query results as context, and let the model compose the answer.
-3. This requires an `ANTHROPIC_API_KEY` and the `anthropic` Python SDK —
-   intentionally left out of this prototype so it runs with zero external
-   dependencies and zero API cost during development/demos.
+1. If `GROQ_API_KEY` is set, the question goes to a Groq model with function-calling tools that run queries on the signed-in hospital's data. Tools are filtered by the user's role.
+2. If no key is set, or the LLM call fails, the rule-based intent matcher (`app/ai/copilot.py`) answers the common questions at zero cost.
+3. Each answer says which path produced it (`source`).
 
 ---
 
 ## Honest accuracy numbers
 
-Run this to get a real backtested accuracy figure instead of quoting an
-unvalidated number in your pitch deck:
+Get a backtested accuracy figure for any blood group:
 
 ```
 GET /api/blood/forecast/{blood_group}/accuracy
@@ -153,23 +166,16 @@ GET /api/blood/forecast/{blood_group}/accuracy
 
 This trains on all-but-the-last-14-days, forecasts the held-out window, and
 returns MAPE against actuals. In testing on the seeded data this came back
-~81% for O+ — cite *that*, not a number nobody backtested.
+~81% for O+.
 
 ---
 
-## What's NOT built yet (be upfront about this with judges/pilots)
+## Limitations and next steps
 
-- Real HMS/HL7-FHIR integration (blueprint Module: "Integration Layer") —
-  the prototype takes seeded data only; CSV/API ingestion is a Phase-2 item
-- Patient mobile app / telemedicine analytics (Modules 8, future-ready in
-  the blueprint) — deliberately out of scope for the MVP
-- Compliance & Audit Dashboard (Module 7 / NABH-NABL checklists) — schema
-  supports adding this; not built in this pass
-- Multi-tenancy (multiple hospitals on one deployment) — current schema is
-  single-hospital; needs a `hospital_id` column added to every table before
-  onboarding a second pilot customer
-- Production ops: no CI/CD, no monitoring (Prometheus/Grafana), no
-  Docker/Kubernetes manifests yet — fine for a pilot, needed before scale
+- **Synthetic data only so far.** Forecast accuracy (~81% for O+ on the seeded data) needs to be re-measured on a real hospital's history.
+- **No HMS / HL7-FHIR integration.** Data comes in through CSV import; a live integration layer is future work.
+- **No automated tests or CI yet,** and no container or monitoring setup. These are needed before a real pilot.
+- **Single models.** The planned ARIMA + XGBoost ensemble for medicine demand is not built; ARIMA is the baseline.
 
 ---
 
